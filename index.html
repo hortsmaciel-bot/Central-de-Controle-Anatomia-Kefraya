@@ -874,6 +874,10 @@
   }
   .td-prio-pill:hover{ background:var(--c); color:#fff; }
   .td-task .td-date{ margin-top:3px; }
+  .td-hora{ display:inline-flex; align-items:center; gap:4px; margin-top:3px; } .td-time{ width:104px; margin-top:0 !important; } .td-ate{ font-size:11.5px; color:var(--ink-faint); }
+  .td-corwrap{ display:inline-flex; align-items:center; gap:2px; margin-top:3px; }
+  .td-cor{ width:28px; height:26px; padding:1px; border:1px solid var(--border); border-radius:7px; background:var(--surface); cursor:pointer; }
+  .td-corx{ border:0; background:transparent; color:var(--ink-faint); cursor:pointer; font-size:14px; padding:0 3px; } .td-corx:hover{ color:var(--ink); }
   .td-empty-tasks, .td-hidden-note{ font-size:12.5px; color:var(--ink-faint); padding:8px 4px; }
   .td-add-row{ display:flex; gap:7px; margin-top:8px; align-items:center; }
   .td-add-row input[type=text]{
@@ -1066,6 +1070,7 @@
   .ag-tg-dica{ font-size:11.5px; color:var(--ink-faint); padding:6px 10px; border-top:1px solid var(--border-soft); position:sticky; left:0; }
   .ag-ate{ font-size:12px; color:var(--ink-soft); align-self:center; }
   .ag-det{ display:flex; align-items:center; gap:8px; font-size:13px; }
+  .ag-det-edit{ display:grid; grid-template-columns:repeat(2,1fr); gap:10px; margin-top:12px; } .ag-det-edit label{ display:flex; flex-direction:column; gap:3px; font-size:11.5px; font-weight:700; color:var(--ink-soft); } .ag-det-edit input[type=date], .ag-det-edit input[type=time]{ border:1px solid var(--border); border-radius:8px; padding:6px 8px; font:inherit; font-size:13px; background:var(--canvas); color:var(--ink); } .ag-det-cor{ display:flex; gap:6px; align-items:center; } .ag-det-cor input{ width:46px; height:30px; padding:1px; border:1px solid var(--border); border-radius:7px; background:var(--surface); }
   .ag-day{ padding:14px; position:sticky; top:12px; }
   .ag-day-head{ display:flex; justify-content:space-between; align-items:flex-start; gap:8px; margin-bottom:10px; }
   .ag-day-head h3{ margin:0; font-family:var(--font-display); font-size:19px; }
@@ -1751,6 +1756,9 @@ function normalizeState(data){
       t.feito = !!t.feito;
       if(!todoPrioKeys.includes(t.prioridade)) t.prioridade = 'media';
       t.prazo = t.prazo || '';
+      t.hora = /^([01]\d|2[0-3]):[0-5]\d$/.test(t.hora || '') ? t.hora : '';
+      t.horaFim = (t.hora && /^([01]\d|2[0-3]):[0-5]\d$/.test(t.horaFim || '') && t.horaFim > t.hora) ? t.horaFim : '';
+      t.cor = /^#[0-9a-f]{6}$/i.test(t.cor || '') ? t.cor : '';
       if(t.doneAt === undefined) t.doneAt = null;
     }
     if(!p.createdAt) p.createdAt = Date.now();
@@ -3229,7 +3237,7 @@ function todoPrefs(){
 }
 
 function freshTarefa(texto, prioridade){
-  return { id: uid(), texto: texto || '', feito:false, prioridade: todoPrio(prioridade).key, prazo:'', doneAt:null };
+  return { id: uid(), texto: texto || '', feito:false, prioridade: todoPrio(prioridade).key, prazo:'', hora:'', horaFim:'', cor:'', doneAt:null };
 }
 function freshProjeto(nome, prioridade){
   const now = Date.now();
@@ -3267,8 +3275,9 @@ function todoProjetosOrdenados(){
   return arr.map(x => x.p);
 }
 
-function todoTaskHtml(t){
+function todoTaskHtml(t, p){
   const pr = todoPrio(t.prioridade);
+  const corPad = agCorTarefaPadrao(p);
   const venc = todoVencido(t.prazo, t.feito);
   return `
     <div class="td-task ${t.feito ? 'done' : ''}" data-tid="${t.id}">
@@ -3276,6 +3285,8 @@ function todoTaskHtml(t){
       <textarea class="td-task-text" rows="1" data-act="ttext" maxlength="600" placeholder="O que precisa ser feito…">${escapeHtml(t.texto)}</textarea>
       <button type="button" class="td-prio-pill" data-act="tprio" style="--c:${pr.color}" title="Clique para mudar a prioridade">${pr.label}</button>
       <input type="date" class="td-date ${venc ? 'overdue' : ''}" data-act="tdate" value="${escapeHtml(t.prazo || '')}" title="Prazo da tarefa">
+      ${t.prazo ? `<span class="td-hora" title="Horário na Agenda (opcional)"><input type="time" class="td-date td-time" data-act="thora" value="${escapeHtml(t.hora || '')}" aria-label="Hora de início"><span class="td-ate">até</span><input type="time" class="td-date td-time" data-act="thorafim" value="${escapeHtml(t.horaFim || '')}" ${t.hora ? '' : 'disabled'} aria-label="Hora de término"></span>` : ''}
+      <span class="td-corwrap"><input type="color" class="td-cor" data-act="tcor" value="${escapeHtml(t.cor || corPad)}" title="Cor desta tarefa na Agenda">${t.cor ? `<button type="button" class="td-corx" data-act="tcorx" title="Voltar à cor da categoria" aria-label="Voltar à cor padrão">↺</button>` : ''}</span>
       <span class="td-mini">
         <button type="button" data-act="tup" title="Subir" aria-label="Subir tarefa">▲</button>
         <button type="button" data-act="tdown" title="Descer" aria-label="Descer tarefa">▼</button>
@@ -3321,7 +3332,7 @@ function todoProjectHtml(p, prefs){
       <div class="td-proj-body">
         ${p.notasAberto ? `<textarea class="td-notes" rows="2" data-act="pnotes" maxlength="4000" placeholder="Anotações, contexto, links do projeto…">${escapeHtml(p.notas || '')}</textarea>` : ''}
         <div class="td-tasks">
-          ${visiveis.length ? visiveis.map(todoTaskHtml).join('') : `<div class="td-empty-tasks">${todas.length ? 'Todas as tarefas estão concluídas e ocultas.' : 'Nenhuma tarefa ainda — escreva a primeira abaixo.'}</div>`}
+          ${visiveis.length ? visiveis.map(t => todoTaskHtml(t, p)).join('') : `<div class="td-empty-tasks">${todas.length ? 'Todas as tarefas estão concluídas e ocultas.' : 'Nenhuma tarefa ainda — escreva a primeira abaixo.'}</div>`}
         </div>
         ${ocultas ? `<div class="td-hidden-note">${ocultas} tarefa${ocultas > 1 ? 's' : ''} concluída${ocultas > 1 ? 's' : ''} oculta${ocultas > 1 ? 's' : ''}</div>` : ''}
         <div class="td-add-row">
@@ -3502,6 +3513,12 @@ function todoBindEvents(wrap){
     }
   });
 
+  wrap.addEventListener('click', (e) => {
+    const x = e.target.closest('[data-act="tcorx"]');
+    if(!x) return;
+    const { p, t } = find(x); if(!p || !t) return;
+    t.cor = ''; touch(p); commit();
+  });
   wrap.addEventListener('change', (e) => {
     const el = e.target.closest('[data-act]');
     if(!el) return;
@@ -3525,10 +3542,16 @@ function todoBindEvents(wrap){
     }
     if(act === 'ttext'){ t.texto = el.value.trim(); touch(p); saveData(true); return; }
     if(act === 'tdate'){
-      t.prazo = el.value; touch(p); saveData(true);
-      el.classList.toggle('overdue', todoVencido(t.prazo, t.feito));
-      return;
+      t.prazo = el.value; if(!t.prazo){ t.hora = ''; t.horaFim = ''; } touch(p);
+      return commit();
     }
+    if(act === 'thora'){ t.hora = el.value; if(!t.hora || (t.horaFim && t.horaFim <= t.hora)) t.horaFim = ''; touch(p); return commit(); }
+    if(act === 'thorafim'){
+      if(el.value && t.hora && el.value <= t.hora){ toast('O término precisa ser depois do início', true); el.value = t.horaFim || ''; return; }
+      t.horaFim = el.value; touch(p); return commit();
+    }
+    if(act === 'tcor'){ t.cor = el.value; touch(p); return commit(); }
+    if(act === 'tcorx'){ t.cor = ''; touch(p); return commit(); }
   });
 
   wrap.addEventListener('input', (e) => {
@@ -4274,6 +4297,11 @@ function agCalAtivo(calId){ const m = agData().mapaCal[calId]; return !m || m.at
 
 /* ---- coleta de itens (eventos do app, To Do, cartões e Google) ---- */
 function agCorItem(catId, fallback){ const c = agCat(catId); return c ? c.cor : fallback; }
+/* cor padrão de uma tarefa do To Do's: a da categoria do projeto (ou a detectada pelo nome) */
+function agCorTarefaPadrao(p){
+  const cat = p && p.catId && agCat(p.catId) ? p.catId : agCatPorTexto((p && p.nome) || '');
+  return agCorItem(cat, AG_COR_TODO);
+}
 function agBase(){
   const A = agData(), F = A.prefs.fontes, itens = [];
   if(F.eventos){
@@ -4290,7 +4318,7 @@ function agBase(){
       if(agIsoValido(p.prazo)) itens.push({ key:'tp:' + p.id, origem:'todo-proj', data:p.prazo, dataFim:'', hora:'', horaFim:'', titulo:'Prazo do projeto: ' + (p.nome || 'sem nome'), catId:cat, cor, toggle:false, feito:projetoConcluido(p), goto:'eventos', origemLabel:"To Do's · projeto" });
       (p.tarefas || []).forEach(t => {
         if(!agIsoValido(t.prazo)) return;
-        itens.push({ key:'tt:' + p.id + ':' + t.id, origem:'todo', data:t.prazo, dataFim:'', hora:'', horaFim:'', titulo:t.texto || '(tarefa sem texto)', sub:'📁 ' + (p.nome || 'projeto'), catId:cat, cor, toggle:true, feito:!!t.feito, goto:'eventos', origemLabel:"To Do's" });
+        itens.push({ key:'tt:' + p.id + ':' + t.id, origem:'todo', data:t.prazo, dataFim:'', hora:t.hora || '', horaFim:t.horaFim || '', titulo:t.texto || '(tarefa sem texto)', sub:'📁 ' + (p.nome || 'projeto'), catId:cat, cor:t.cor || cor, toggle:true, feito:!!t.feito, goto:'eventos', origemLabel:"To Do's" });
       });
     });
   }
@@ -4780,7 +4808,7 @@ function agSegmento(it){
     if(it.ultimo && it.horaFim) return [0, agMin(it.horaFim)];
     return null;
   }
-  let fim = it.horaFim ? agMin(it.horaFim) : ini + (it.tipoItem === 'tarefa' ? 30 : 60);
+  let fim = it.horaFim ? agMin(it.horaFim) : ini + ((it.tipoItem === 'tarefa' || it.origem === 'todo') ? 30 : 60);
   if(fim <= ini) fim = ini + 30;
   return [ini, Math.min(fim, 1440)];
 }
@@ -4953,16 +4981,40 @@ function agAbrirItem(key){
     <h3 style="margin:0 0 4px;">${escapeHtml(it.titulo)}</h3>
     <div class="ag-sub" style="margin-bottom:10px;">${escapeHtml(agDiaLabel(it.data))}${it.dataFim ? ' → ' + escapeHtml(agDiaLabel(it.dataFim)) : ''} · ${escapeHtml(agHoraLabel({ ...it, primeiro:true, ultimo:true }))}</div>
     <div class="ag-det" style="--c:${it.cor}"><span class="ag-dot"></span> ${escapeHtml(agSubLabel({ ...it, multi:false }))}</div>
+    ${it.origem === 'todo' ? `<div class="ag-det-edit">
+      <label>Dia<input type="date" id="agdData" value="${escapeHtml(it.data)}"></label>
+      <label>Início<input type="time" id="agdHora" value="${escapeHtml(it.hora || '')}"></label>
+      <label>Término<input type="time" id="agdHoraFim" value="${escapeHtml(it.horaFim || '')}"></label>
+      <label>Cor<span class="ag-det-cor"><input type="color" id="agdCor" value="${escapeHtml(it.cor)}"><button type="button" class="btn ghost small" id="agdCorX" title="Voltar à cor da categoria">↺</button></span></label>
+    </div>` : ''}
     ${it.recorrente ? '<p class="ag-sub" style="margin:10px 0 0;">🔁 Evento que se repete: para alterar, abra direto no Google Agenda.</p>' : ''}
     <div class="confirm-actions" style="margin-top:14px;justify-content:space-between;flex-wrap:wrap;gap:8px;">
       <div style="display:flex;gap:8px;flex-wrap:wrap;">
-        ${it.toggle ? `<button class="btn primary small" id="agdTog" type="button">${it.feito ? '↺ Reabrir tarefa' : '✔ Marcar como feita'}</button>` : ''}
+        ${it.origem === 'todo' ? `<button class="btn primary small" id="agdSave" type="button">💾 Salvar horário e cor</button>` : ''}
+        ${it.toggle ? `<button class="btn small" id="agdTog" type="button">${it.feito ? '↺ Reabrir tarefa' : '✔ Marcar como feita'}</button>` : ''}
         ${it.goto ? `<button class="btn small" id="agdGo" type="button">↗ Abrir onde foi cadastrado</button>` : ''}
       </div>
       <button class="btn ghost small" id="agdOk" type="button">Fechar</button>
     </div>`);
   ov.querySelector('#agdOk').onclick = () => ov.classList.remove('open');
   const tg = ov.querySelector('#agdTog'); if(tg) tg.onclick = () => { agToggle(key); ov.classList.remove('open'); agRefreshViews(); };
+  if(it.origem === 'todo'){
+    const [, pid, tid] = key.split(':');
+    let corEscolhida = null;
+    ov.querySelector('#agdCor').addEventListener('input', (e) => { corEscolhida = e.target.value; });
+    ov.querySelector('#agdCorX').onclick = () => { corEscolhida = ''; ov.querySelector('#agdCor').value = agCorTarefaPadrao((state.projetos || []).find(x => x.id === pid)); };
+    ov.querySelector('#agdSave').onclick = () => {
+      const p = (state.projetos || []).find(x => x.id === pid), t = p && (p.tarefas || []).find(x => x.id === tid);
+      if(!t){ toast('Tarefa não encontrada', true); return; }
+      const data = ov.querySelector('#agdData').value, hi = ov.querySelector('#agdHora').value, hf = hi ? ov.querySelector('#agdHoraFim').value : '';
+      if(!agIsoValido(data)){ toast('Escolha o dia da tarefa', true); return; }
+      if(hi && hf && hf <= hi){ toast('O término precisa ser depois do início', true); return; }
+      t.prazo = data; t.hora = hi; t.horaFim = hf;
+      if(corEscolhida !== null) t.cor = corEscolhida;
+      p.updatedAt = Date.now(); saveData(true); renderTabs();
+      ov.classList.remove('open'); agSel = data; agRefreshViews();
+    };
+  }
   const go = ov.querySelector('#agdGo'); if(go) go.onclick = () => { ov.classList.remove('open'); switchSection(it.goto); };
   ov.classList.add('open');
 }

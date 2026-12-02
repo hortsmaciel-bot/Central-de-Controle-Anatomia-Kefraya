@@ -308,6 +308,8 @@ Se o botão "Backup no Drive" já funciona, o endereço e o código de acesso j�
 - **Ações direto no calendário:** clique num item (no mês, na semana ou na lista) para **abrir/editar**; as tarefas têm uma **caixinha** para marcar como feita ali mesmo. Itens vindos do To Do's/cartões abrem um resumo com "marcar como feita" e "abrir onde foi cadastrado".
 - **Cores mais vivas:** nova paleta e itens preenchidos com a cor da categoria. Categorias que ainda usavam as cores escuras antigas foram trocadas automaticamente pelas novas; cores que você escolheu por fora da paleta ficam como estão.
 
+- **Tarefas do To Do's com horário e cor própria:** na aba To Do's, assim que a tarefa tem **prazo**, aparecem os campos de **hora de início e término** (opcionais) e uma **caixinha de cor** (o ↺ volta à cor da categoria do projeto). Com horário, a tarefa vai para a grade da semana no horário certo, em vez de ficar na faixa "dia todo". Também dá para ajustar tudo clicando na tarefa **direto no calendário** (botão "Salvar horário e cor").
+
 ## 🎓 Capacitação e Desenvolvimento (nova aba)
 
 Para planejar a formação do seu time de técnicos. Para cada técnico: **nome**, **unidade**, **desde quando está na unidade** (o app calcula o "há 2 anos e 3 meses") e a lista de **skills** que você vai treinar com ele. Cada skill tem uma **caixinha "já treinei"** e o **dia** em que o treinamento aconteceu (marcar a caixinha preenche com a data de hoje; dá para trocar), mais uma observação opcional. Há barra de progresso por técnico, filtro por unidade, busca por nome e o botão **"+ Skill para vários técnicos"** para criar a mesma skill em quem você escolher. Os dados ficam no quadro compartilhado, como o resto.

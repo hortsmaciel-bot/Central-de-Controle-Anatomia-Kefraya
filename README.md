@@ -9,6 +9,7 @@ editar o quadro. Não existe nenhuma tela de cadastro público.
 ```
 index.html          ← o aplicativo inteiro (HTML + CSS + JavaScript, um único arquivo)
 supabase-setup.sql  ← script para criar o banco compartilhado (rodar uma vez, no Supabase)
+backup-kefraya.gs   ← script do Google (Apps Script): backup no seu Drive e leitura/criação de eventos do Google Agenda
 netlify.toml        ← configuração opcional do Netlify (nenhuma é obrigatória)
 README.md           ← este arquivo
 ```
@@ -234,6 +235,22 @@ no próprio papel e ele assina in loco.
 
 Nada muda no Supabase, no Netlify nem no GitHub: os dados novos são guardados no mesmo registro que o app já usa.
 
+## 🔎 Novo tipo de relatório: Conferência de Peças
+
+Em **Relatórios → 🔎 Conferência de Peças** você emite um termo (PDF A4) certificando que o cliente conferiu,
+antes do curso, as peças destinadas a ele.
+
+- **Preencha**: unidade, cliente/empresa, curso e data do curso, **dia (e horário) da visita**, as **peças
+  selecionadas** (código, tipo, observação e a caixinha "Conferida"), **observações importantes**, **quem
+  conferiu** (uma ou mais pessoas do cliente) e **quem do ITC estava presente**.
+- Dá para **colar uma lista** de peças (uma por linha, "código — tipo") e **marcar todas como conferidas**.
+  Peça desmarcada sai com o quadradinho vazio, para o cliente marcar a caneta na visita.
+- O PDF traz: dados da visita, tabela de peças, observações (ou linhas em branco para escrever à mão),
+  declaração automática, **um espaço de assinatura para cada pessoa do cliente** e o **espaço de assinatura do
+  ITC presente** com data. Listas grandes continuam em outra página com o cabeçalho repetido.
+- Cada PDF emitido fica no **histórico** (Carregar / Baixar de novo / Excluir). Não precisa de nenhuma
+  alteração no Supabase, Netlify ou GitHub.
+
 ## 🌡️ Câmaras Frias (nova aba operacional)
 
 Controle de temperatura das câmaras frias das unidades ITC, com **duas leituras por dia (manhã e tarde)**.
@@ -250,23 +267,59 @@ Controle de temperatura das câmaras frias das unidades ITC, com **duas leituras
 - O número de câmaras com problema aparece na aba (⚠) e como aviso na *Visão geral*.
 - Os dados ficam no mesmo registro do Supabase e entram em todos os backups.
 
-## ☁ Backup do programa inteiro no Google Drive
+## ☁ Backup do programa inteiro no Google Drive (via Google Apps Script)
 
-O botão **"Backup no Drive"** (canto superior direito, e também no menu ⋯) cria a pasta **Backups Central Kefraya**
-no seu Drive e envia, a cada clique, dois arquivos: `central-kefraya-dados-AAAA-MM-DD_HHhMM.json` (todos os dados
-de todas as abas) e `central-kefraya-programa-AAAA-MM-DD_HHhMM.html` (cópia do próprio programa). Para restaurar os
-dados, use *⋯ → Importar backup* com o arquivo `.json`.
+O backup é feito por um **script do Google** (arquivo `backup-kefraya.gs`, nesta pasta) que roda na sua conta Google.
+A cada execução ele cria/usa a pasta **Backups Central Kefraya** no seu Drive e salva:
+- `central-kefraya-dados-AAAA-MM-DD_HHhMM.json` — todos os dados de todas as abas (restaure em *⋯ → Importar backup*);
+- `central-kefraya-programa-….html` — cópia do programa (o site publicado no Netlify);
+- pasta `anexos` — cópia dos arquivos anexados nos cartões (só baixa os novos).
+Mantém os últimos 30 backups; falhas chegam por e-mail.
 
-**Configuração única (leva uns 10 minutos)** — o Google exige que o app tenha uma "identificação" sua:
-1. Acesse https://console.cloud.google.com, crie um projeto e, em *APIs e serviços → Biblioteca*, ative a **Google Drive API**.
-2. Em *Tela de permissão OAuth*: tipo **Externo**, preencha o nome do app e **adicione o seu e-mail do Google como usuário de teste**.
-3. Em *Credenciais → Criar credenciais → ID do cliente OAuth → Aplicativo da Web*, em **Origens JavaScript autorizadas**
-   coloque o endereço do site no Netlify (ex.: `https://seu-site.netlify.app`, sem barra no final). Não precisa de URI de redirecionamento.
-4. Copie o **ID do cliente** (termina em `.apps.googleusercontent.com`), clique em *Backup no Drive* e cole no campo que abrir.
+**Instalação (uma vez):**
+1. No Supabase (*Authentication → Users*), crie uma conta só para o backup (e-mail + senha, "Auto Confirm User").
+2. Em script.google.com, crie um projeto, cole o conteúdo de `backup-kefraya.gs`, preencha os valores em `configurar()`
+   (URL e chave anon do Supabase, e-mail/senha da conta do backup, endereço do site) e rode **configurar**.
+   Depois **apague a senha do código**. Rode **testarConexao** e **fazerBackup** para conferir.
+3. Rode **criarGatilhoDiario** para o backup acontecer sozinho todo dia (~2h da manhã).
 
-O app pede apenas a permissão `drive.file`: ele só enxerga os arquivos que ele mesmo criou, nunca o resto do seu Drive.
-Na primeira vez o Google abre uma janela de login/autorização; depois disso o backup é de um clique (a autorização dura cerca de 1 hora por sessão).
-Se o Google mostrar "app não verificado", clique em *Avançado → Continuar* (normal para apps pessoais em modo de teste).
+**Ligar o botão "Backup no Drive" do app ao script:**
+1. No Apps Script, rode **configurarAcessoApp** e copie o *código de acesso* que aparece no registro de execução.
+2. *Implantar → Nova implantação → App da Web*; **Executar como: Eu**; **Quem tem acesso: Qualquer pessoa**.
+   Copie o endereço que termina em `/exec`. (O acesso "Qualquer pessoa" é seguro porque o script só responde com o
+   código de acesso certo.)
+3. No app, clique em **Backup no Drive** (ou *⋯ → Configurar backup no Drive*), cole o endereço e o código e clique em *Testar e salvar*.
+   A partir daí, o botão faz o backup com um clique.
+4. Sempre que você editar o código do script, faça *Implantar → Gerenciar implantações → editar → Nova versão*
+   para a mudança valer no botão do app (o endereço continua o mesmo).
+
+## 📅 Agenda (nova aba) — calendário + prazos do To Do's + Google Agenda
+
+A aba **📅 Agenda** reúne, num calendário só (visões **Mês**, **Semana** e **Lista**):
+
+- seus **compromissos e tarefas do dia** (botão **+ Novo**, ou o campo "Adicionar neste dia…" ao lado do calendário — a tarefa tem caixinha para marcar como feita);
+- **tudo do To Do's que tiver prazo** (tarefas e projetos), automaticamente — marcar a caixinha na agenda marca também no To Do's;
+- os **prazos dos cartões das unidades** (início/fim de cursos, transportes, vistorias…);
+- os eventos do seu **Google Agenda** (veja abaixo).
+
+**Cores:** em **🎨 Categorias e cores** você cria categorias (ITC Jardins, Lapidário, Pessoal… já vêm prontas) e escolhe a cor de cada uma. As **palavras-chave** pintam sozinhas: tudo que tiver "jardins" no título (evento do Google, projeto do To Do's) vai para a categoria ITC Jardins. Cada projeto do To Do's também tem um seletor de categoria. Dá para ligar/desligar fontes e categorias nos botões acima do calendário.
+
+**Painel na Visão geral — "Agenda de hoje":** atrasados (em vermelho), hoje, amanhã e próximos 7 dias; o próximo compromisso ("em 40 min"), aviso de **conflito de horário** e caixinhas para dar baixa direto ali. A aba Agenda no menu mostra ⚠ quando há algo atrasado, ou quantos itens pendentes há hoje.
+
+### Ligar o Google Agenda (uma vez só, ~5 minutos)
+
+O app usa o **mesmo script do Google do backup** (`backup-kefraya.gs`) — não precisa de nenhum cadastro novo.
+
+1. Abra o seu projeto em **script.google.com**, apague todo o código do arquivo e cole o **novo** `backup-kefraya.gs` (desta pasta). Não rode `configurar` de novo — suas configurações já estão guardadas.
+2. No menu de funções (topo), escolha **autorizarAgenda** e clique em **Executar**. O Google vai pedir permissão para acessar o calendário: *Revisar permissões → sua conta → Avançado → Acessar (não seguro) → Permitir*. (Aparece o aviso "não verificado" porque o script é seu, não de uma empresa.)
+3. Clique em **Implantar → Gerenciar implantações →** lápis ✎ **→ Versão: Nova versão → Implantar**. O endereço `/exec` continua o mesmo.
+4. No app, abra a aba **Agenda** e clique **⟳ Sincronizar**. Pronto: seus calendários aparecem (de 45 dias atrás a 180 dias à frente) e o app atualiza sozinho a cada 15 minutos enquanto estiver aberto.
+
+Se o botão "Backup no Drive" já funciona, o endereço e o código de acesso já estão no app. Se a mensagem disser que o script é a "versão antiga", repita os passos 1 a 3.
+
+**Criar no Google:** ao criar um compromisso, marque **"Também criar no Google Agenda"** — ele nasce no seu calendário principal e, depois, editar/excluir aqui também atualiza lá. Eventos que nasceram no Google são só lidos pelo app (para mudar, edite no Google).
+
+**Privacidade:** os eventos lidos do Google ficam guardados **só no navegador** de quem sincronizou (não vão para o quadro compartilhado). Já os compromissos criados no app e o endereço/código do script ficam no quadro compartilhado — quem entra com login na Central enxerga isso, então só use a ligação com o Google se todo mundo que tem login puder ver a sua agenda por ali.
 
 ## Anexar arquivos do computador
 

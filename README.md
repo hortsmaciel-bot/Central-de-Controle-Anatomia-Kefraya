@@ -93,8 +93,7 @@ nem republicar nada no Netlify.
 
 ## Personalizando as abas do menu (sem precisar de código)
 
-Agora dá para adicionar, editar, reordenar ou remover as abas de quadro do cabeçalho (as que
-mostram "ITC Belo Horizonte", "Transportes" etc.) direto pelo site, sem editar nenhum arquivo:
+O **"⚙️ Gerenciar abas do menu"** lista **todas** as abas (Visão geral, as de quadro, Câmaras Frias, To Do's, Agenda, Capacitação e Desenvolvimento e Relatórios): dá para **mudar a ordem de qualquer uma com ▲▼** e **ocultar/mostrar** as que não usa (ocultar não apaga nada; só a "Visão geral" não pode ser ocultada). As abas de quadro ("ITC Belo Horizonte", "Transportes" etc.) ainda podem ser adicionadas, editadas e removidas, direto pelo site, sem editar nenhum arquivo:
 
 1. Clique no menu **"⋯"** (canto superior direito) → **"⚙️ Gerenciar abas do menu"**.
 2. Nessa janela dá para:
@@ -121,32 +120,12 @@ que o botão "⚙️ Gerenciar abas do menu" apareça no site.
 
 - Os quadros (kanban), os cartões, a aba de To Do's, a aba de Relatórios, busca,
   tema claro/escuro.
-- **Exportação em PDF** (Relatório Final de Utilização de Peças, Termo de Utilização, Tempos e
-  Movimentos de um evento/curso, Protocolo de Transporte, lista de retirada de peças): geração de
+- **Exportação em PDF** (Relatório Final de Utilização de Peças, Termo de Utilização, Protocolo de
+  Transporte, Ações Semanais, Conferência de Peças, lista de retirada de peças): geração de
   PDF em JavaScript puro, sem depender de biblioteca nenhuma — inclusive as imagens (logo e
-  certificados) são embutidas diretamente, sem nenhum serviço externo. O de Tempos e Movimentos
-  sai numa página só (formato paisagem) — se o cronograma for enorme, com dezenas de linhas de
-  texto longo, ele usa uma fonte menor automaticamente e, apenas nesse caso raro, continua numa 2ª
-  página, para nunca cortar informação.
+  certificados) são embutidas diretamente, sem nenhum serviço externo.
 - **Backup/Restaurar (`.json`)**: continua funcionando — bom para uma cópia de segurança extra,
   além do banco compartilhado.
-
-## Novo tipo de relatório: Tempos e Movimentos
-
-Na aba **Relatórios**, além do "Relatório Final de Utilização" e do "Termo de Utilização", agora
-existe também **"⏱️ Tempos e Movimentos"** — para planejar e registrar o cronograma de um evento
-ou curso (horário de início/fim de cada atividade, duração calculada automaticamente, equipe
-responsável, local e observações). Dá pra usar a coluna "Dia" quando o evento tiver mais de um
-dia. O PDF gerado sai sempre numa página só, em formato paisagem.
-
-A primeira coluna da tabela, **"Cor"**, deixa marcar visualmente linhas-chave do cronograma —
-início operacional, pausas de alimentação, organização final, ou qualquer outro ponto que você
-queira destacar. É só clicar numa das bolinhas de cor da linha (ou no "✕" para remover a cor); a
-mesma cor escolhida aparece também no PDF exportado, igual ao que se vê na tela.
-
-**Importante:** essa funcionalidade não exige nenhuma alteração no Supabase, no GitHub ou no
-Netlify — os dados desses relatórios ficam guardados junto com o resto do quadro (o mesmo banco
-que você já configurou). Só é preciso publicar esta versão atualizada do `index.html`.
 
 ## Aba "✅ To Do's" — gestão dos seus projetos
 
@@ -195,8 +174,7 @@ Como funciona:
   um protocolo antigo de volta ao formulário, como ponto de partida para um transporte novo) limpa
   o número, para que o próximo "Gerar PDF" emita um número novo, e não repita o anterior.
 - **Visual do PDF:** os campos que mudam a cada transporte e o código saem em **preto** (ou **branco**
-  quando o fundo é verde-escuro). **Todos os PDFs do app** (este, Utilização, Termo e Tempos e
-  Movimentos) usam a mesma fonte, embutida no próprio arquivo — então aparece igual em qualquer
+  quando o fundo é verde-escuro). **Todos os PDFs do app** (este, Utilização, Termo e os demais) usam a mesma fonte, embutida no próprio arquivo — então aparece igual em qualquer
   computador ou celular. A fonte usada hoje é a *Instrument Sans* (gratuita), parecida com a
   Avenir; a Avenir original é licenciada e o arquivo dela precisaria ser fornecido.
 - O histórico de protocolos já emitidos fica logo abaixo do formulário, com opção de carregar como
@@ -322,6 +300,17 @@ Se o botão "Backup no Drive" já funciona, o endereço e o código de acesso j�
 *Atualizou o app mas o ✎ dá erro?* O script do Google também precisa ser atualizado: cole o novo `backup-kefraya.gs` e crie uma **nova versão** da implantação (teste: `…/exec?acao=ping&token=SEU_CODIGO` deve mostrar `"versao":3`).
 
 **Privacidade:** os eventos lidos do Google ficam guardados **só no navegador** de quem sincronizou (não vão para o quadro compartilhado). Já os compromissos criados no app e o endereço/código do script ficam no quadro compartilhado — quem entra com login na Central enxerga isso, então só use a ligação com o Google se todo mundo que tem login puder ver a sua agenda por ali.
+
+### Novidades da Agenda (v17)
+
+- **Semana por hora:** na visão **Semana** os compromissos aparecem numa grade de horas, ocupando o tempo real (um evento das 9h às 18h ocupa todas essas horas; um mais curto aparece **por cima**, no intervalo dele). Itens sem horário ficam na faixa **"dia todo"** no alto. A linha vermelha marca a hora de agora. **Dois cliques** num horário vazio cria um item ali.
+- **Hora de término também nas tarefas:** no formulário (e no "Adicionar neste dia…", campo **até**) tarefas aceitam início e fim, como os compromissos.
+- **Ações direto no calendário:** clique num item (no mês, na semana ou na lista) para **abrir/editar**; as tarefas têm uma **caixinha** para marcar como feita ali mesmo. Itens vindos do To Do's/cartões abrem um resumo com "marcar como feita" e "abrir onde foi cadastrado".
+- **Cores mais vivas:** nova paleta e itens preenchidos com a cor da categoria. Categorias que ainda usavam as cores escuras antigas foram trocadas automaticamente pelas novas; cores que você escolheu por fora da paleta ficam como estão.
+
+## 🎓 Capacitação e Desenvolvimento (nova aba)
+
+Para planejar a formação do seu time de técnicos. Para cada técnico: **nome**, **unidade**, **desde quando está na unidade** (o app calcula o "há 2 anos e 3 meses") e a lista de **skills** que você vai treinar com ele. Cada skill tem uma **caixinha "já treinei"** e o **dia** em que o treinamento aconteceu (marcar a caixinha preenche com a data de hoje; dá para trocar), mais uma observação opcional. Há barra de progresso por técnico, filtro por unidade, busca por nome e o botão **"+ Skill para vários técnicos"** para criar a mesma skill em quem você escolher. Os dados ficam no quadro compartilhado, como o resto.
 
 ## Anexar arquivos do computador
 

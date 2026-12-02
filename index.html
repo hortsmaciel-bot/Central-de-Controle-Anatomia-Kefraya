@@ -1035,7 +1035,7 @@
   .ag-tg-scroll{ max-height:74vh; overflow:auto; border:1px solid var(--border); border-radius:8px; background:var(--surface); }
   .ag-tg-inner{ min-width:640px; }
   .ag-tg-top{ position:sticky; top:0; z-index:60; background:var(--surface); border-bottom:1px solid var(--border); }
-  .ag-tg-row{ display:grid; grid-template-columns:48px repeat(7,minmax(0,1fr)); }
+  .ag-tg-row{ display:grid; grid-template-columns:42px repeat(7,minmax(0,1fr)); }
   .ag-tg-gut{ border-right:1px solid var(--border-soft); position:relative; }
   .ag-tg-gut.ad{ font-size:10px; color:var(--ink-faint); display:flex; align-items:center; justify-content:center; text-align:center; line-height:1.1; }
   .ag-tg-dh{ padding:6px 4px; text-align:center; font-size:11.5px; font-weight:700; color:var(--ink-soft); text-transform:uppercase; border-right:1px solid var(--border-soft); cursor:pointer; display:flex; flex-direction:column; align-items:center; gap:1px; }
@@ -1055,6 +1055,12 @@
   .ag-tb-t{ min-width:0; font-weight:600; overflow:hidden; } .ag-tb-t b{ font-weight:800; margin-right:2px; } .ag-tb-t small{ display:block; font-weight:500; opacity:.9; font-size:10.5px; }
   .ag-tb.curto{ padding-top:1px; padding-bottom:0; } .ag-tb.curto .ag-tb-t{ white-space:nowrap; text-overflow:ellipsis; }
   .ag-tb.curto small{ display:none; }
+  .ag-tb.estreito{ padding:1px 3px; font-size:11px; border-left-width:3px; } .ag-tb.estreito .ag-tb-t b{ display:block; font-size:10px; font-weight:700; opacity:.92; } .ag-tb.estreito.curto .ag-tb-t b, .ag-tb.meio.curto .ag-tb-t b{ display:none; } .ag-tb.estreito .ag-chk-mini{ width:12px; height:12px; }
+  .ag-tb:hover{ z-index:40 !important; }
+  .ag-tb.meio{ font-size:11px; } .ag-tb.meio .ag-tb-t b{ display:block; font-size:10px; white-space:nowrap; overflow:hidden; }
+  .ag-tb .hx{ display:none; } .ag-tb:hover .hx{ display:inline; }
+  .ag-tb.estreito:hover, .ag-tb.meio:hover{ min-width:150px; box-shadow:0 3px 12px rgba(0,0,0,.4); } .ag-tb.estreito.curto:hover .ag-tb-t b, .ag-tb.meio.curto:hover .ag-tb-t b{ display:inline; }
+  .ag-tb.dir:hover{ left:auto !important; right:1px; }
   .ag-now{ position:absolute; left:0; right:0; height:0; border-top:2px solid #ff2d2d; z-index:50; pointer-events:none; }
   .ag-now::before{ content:''; position:absolute; left:-4px; top:-5px; width:8px; height:8px; border-radius:50%; background:#ff2d2d; }
   .ag-tg-dica{ font-size:11.5px; color:var(--ink-faint); padding:6px 10px; border-top:1px solid var(--border-soft); position:sticky; left:0; }
@@ -4173,6 +4179,8 @@ let agVisao = 'mes';          // 'mes' | 'semana' | 'lista'
 let agRef = '';               // data de referência da navegação
 let agSel = '';               // dia selecionado
 let agWrap = null;
+let agPainelOculto = false;   // semana: esconde o painel do dia para a grade ficar mais larga
+try{ agPainelOculto = localStorage.getItem('kefraya-ag-painel') === '0'; }catch(e){}
 let agSyncing = false;
 let agErroSync = '';
 let agCache = null;
@@ -4762,7 +4770,7 @@ function agMesHtml(){
   }
   return h + '</div></div>';
 }
-const AG_PX = 46;   // altura de 1 hora na semana
+const AG_PX = 32;   // altura de 1 hora na semana (compacto)
 /* trecho do dia ocupado por um item na grade horária: [início, fim] em minutos, ou null se ele vai para a faixa "dia todo / prazo" */
 function agSegmento(it){
   if(!it.hora) return null;
@@ -4776,14 +4784,24 @@ function agSegmento(it){
   if(fim <= ini) fim = ini + 30;
   return [ini, Math.min(fim, 1440)];
 }
-/* empilha os blocos que se sobrepõem: o mais longo fica ao fundo, o mais curto por cima, no intervalo dele */
+/* estilo Google Agenda: itens que se sobrepõem no tempo ficam lado a lado, em colunas; se sobrar espaço à direita, o item se alarga */
 function agNiveis(blocos){
-  const ord = blocos.slice().sort((a, b) => ((b.e - b.s) - (a.e - a.s)) || (a.s - b.s));
-  const postos = [];
+  const ord = blocos.slice().sort((a, b) => (a.s - b.s) || ((b.e - b.s) - (a.e - a.s)));
+  const grupos = []; let g = [], fim = 0;
   ord.forEach(b => {
-    let n = 0;
-    while(postos.some(o => o.nivel === n && o.s < b.e && b.s < o.e)) n++;
-    b.nivel = n; postos.push(b);
+    if(g.length && b.s >= fim){ grupos.push(g); g = []; fim = 0; }
+    g.push(b); fim = Math.max(fim, b.e);
+  });
+  if(g.length) grupos.push(g);
+  grupos.forEach(gr => {
+    const fins = [];
+    gr.forEach(b => { let c = fins.findIndex(f => f <= b.s); if(c === -1){ c = fins.length; fins.push(0); } fins[c] = b.e; b.col = c; });
+    const n = fins.length;
+    gr.forEach(b => {
+      b.n = n; let span = 1;
+      while(b.col + span < n && !gr.some(o => o !== b && o.col === b.col + span && o.s < b.e && b.s < o.e)) span++;
+      b.span = span;
+    });
   });
   return ord;
 }
@@ -4809,12 +4827,14 @@ function agSemanaHtml(){
   const faixas = dias.map(x => `<div class="ag-tg-ad ${x.d === agSel ? 'sel' : ''}" data-dia="${x.d}">${x.faixa.map(agChipHtml).join('')}</div>`).join('');
   const colunas = dias.map(x => {
     const bl = x.blocos.map(b => {
-      const it = b.it, top = (b.s - hMin * 60) * AG_PX / 60, h = Math.max((b.e - b.s) * AG_PX / 60, 20);
-      const recuo = Math.min(b.nivel, 5) * 14;
+      const it = b.it, top = (b.s - hMin * 60) * AG_PX / 60, h = Math.max((b.e - b.s) * AG_PX / 60, 18);
+      const estreito = b.n >= 3;
+      const dir = b.col + b.span >= b.n;
       const hora = it.multi ? (it.primeiro ? it.hora + ' →' : '→ ' + it.horaFim) : agHoraLabel(it);
+      const horaHtml = (estreito && hora.includes('–')) ? escapeHtml(hora.split('–')[0]) + '<span class="hx">–' + escapeHtml(hora.split('–')[1]) + '</span>' : escapeHtml(hora);
       const chk = it.toggle ? `<input type="checkbox" class="ag-chk-mini" data-act="toggle" data-key="${escapeHtml(it.key)}" ${it.feito ? 'checked' : ''} aria-label="Marcar como feito" title="Marcar como feito">` : '';
-      return `<div role="button" tabindex="0" class="ag-tb ${it.feito ? 'done' : ''} ${h < 60 ? 'curto' : ''}" data-open="1" data-key="${escapeHtml(it.key)}" data-dia="${x.d}" title="${escapeHtml(hora + ' · ' + it.titulo + ' — clique para abrir')}" style="top:${top}px;height:${h}px;left:${recuo}px;width:calc(100% - ${recuo + 3}px);z-index:${b.nivel + 1};--c:${it.cor};--tc:${it.tc || '#fff'}">
-        ${chk}<div class="ag-tb-t"><b>${escapeHtml(hora)}</b> ${escapeHtml(it.titulo)}${h >= 58 && it.local ? `<small>📍 ${escapeHtml(it.local)}</small>` : ''}</div></div>`;
+      return `<div role="button" tabindex="0" class="ag-tb ${it.feito ? 'done' : ''} ${h < 44 ? 'curto' : ''} ${estreito ? 'estreito' : ''} ${b.n === 2 ? 'meio' : ''} ${dir ? 'dir' : ''}" data-open="1" data-key="${escapeHtml(it.key)}" data-dia="${x.d}" title="${escapeHtml(hora + ' · ' + it.titulo + ' — clique para abrir')}" style="top:${top}px;height:${h}px;left:calc(${b.col * 100 / b.n}% + 1px);width:calc(${b.span * 100 / b.n}% - 3px);z-index:${b.col + 1};--c:${it.cor};--tc:${it.tc || '#fff'}">
+        ${chk}<div class="ag-tb-t"><b>${horaHtml}</b> ${escapeHtml(it.titulo)}${h >= 58 && it.local ? `<small>📍 ${escapeHtml(it.local)}</small>` : ''}</div></div>`;
     }).join('');
     const agora = (x.d === hoje && agoraMin >= hMin * 60 && agoraMin < hMax * 60) ? `<div class="ag-now" style="top:${(agoraMin - hMin * 60) * AG_PX / 60}px"></div>` : '';
     return `<div class="ag-tg-col ${x.d === hoje ? 'today' : ''} ${x.d === agSel ? 'sel' : ''}" data-dia="${x.d}" data-h0="${hMin}" style="height:${altura}px">${bl}${agora}</div>`;
@@ -4887,16 +4907,16 @@ function agRender(wrap){
     </div>
     <div class="panel ag-toolbar">
       <div class="ag-nav"><button type="button" class="btn small" data-act="prev" aria-label="Anterior">◀</button><button type="button" class="btn small" data-act="hoje">Hoje</button><button type="button" class="btn small" data-act="next" aria-label="Próximo">▶</button><h3 class="ag-titulo-per">${escapeHtml(agTituloPeriodo())}</h3></div>
-      <div class="td-chips">${[['mes', 'Mês'], ['semana', 'Semana'], ['lista', 'Lista']].map(([k, l]) => `<button type="button" class="td-chip ${agVisao === k ? 'on' : ''}" data-act="visao" data-v="${k}">${l}</button>`).join('')}</div>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">${agVisao === 'semana' ? `<button type="button" class="btn small ghost" data-act="painel" title="Esconder/mostrar o painel do dia para a semana ficar mais larga">${agPainelOculto ? '◧ Mostrar painel do dia' : '⤢ Ampliar semana'}</button>` : ''}<div class="td-chips">${[['mes', 'Mês'], ['semana', 'Semana'], ['lista', 'Lista']].map(([k, l]) => `<button type="button" class="td-chip ${agVisao === k ? 'on' : ''}" data-act="visao" data-v="${k}">${l}</button>`).join('')}</div></div>
     </div>
     <div class="ag-filters">
       <div class="td-chips">${fontes.map(([k, l]) => `<button type="button" class="td-chip ${F[k] ? 'on' : ''}" data-act="fonte" data-f="${k}" title="Mostrar/ocultar">${escapeHtml(l)}</button>`).join('')}</div>
       <div class="ag-catchips">${A.categorias.concat([{ id:'_sem', nome:'Outros', cor:AG_COR_SEM }]).map(c => `<button type="button" class="ag-catchip ${A.prefs.ocultas.includes(c.id) ? 'off' : ''}" data-act="catf" data-c="${escapeHtml(c.id)}" style="--c:${c.cor}" title="Mostrar/ocultar esta categoria"><i></i>${escapeHtml(c.nome)}</button>`).join('')}</div>
     </div>
     <div class="ag-gline">${agStatusGoogleHtml()}</div>
-    <div class="ag-layout ${agVisao === 'lista' ? 'solo' : ''}">
+    <div class="ag-layout ${(agVisao === 'lista' || (agVisao === 'semana' && agPainelOculto)) ? 'solo' : ''}">
       <div class="panel ag-cal">${vista}</div>
-      ${agVisao === 'lista' ? '' : `<aside class="panel ag-day">${agPainelDiaHtml()}</aside>`}
+      ${(agVisao === 'lista' || (agVisao === 'semana' && agPainelOculto)) ? '' : `<aside class="panel ag-day">${agPainelDiaHtml()}</aside>`}
     </div>`;
   const rol2 = wrap.querySelector('.ag-tg-scroll'); if(rol2 && rolY) rol2.scrollTop = rolY;
 }
@@ -4958,6 +4978,7 @@ function agBindEventos(wrap){
       else if(a === 'hoje'){ agRef = agHoje(); agSel = agRef; }
       else if(a === 'visao'){ agVisao = act.dataset.v; if(agVisao !== 'lista') agRef = agSel || agRef; }
       else if(a === 'novo') return agAbrirEvento(null, { data: agSel || agHoje() });
+      else if(a === 'painel'){ agPainelOculto = !agPainelOculto; try{ localStorage.setItem('kefraya-ag-painel', agPainelOculto ? '0' : '1'); }catch(e){} }
       else if(a === 'cats') return agAbrirCategorias();
       else if(a === 'sync') return agSyncGoogle({ silent:false });
       else if(a === 'conectar') return openDriveSetup(false);

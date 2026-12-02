@@ -303,7 +303,7 @@ Se o botão "Backup no Drive" já funciona, o endereço e o código de acesso j�
 
 ### Novidades da Agenda (v17)
 
-- **Semana por hora:** na visão **Semana** os compromissos aparecem numa grade de horas, ocupando o tempo real (um evento das 9h às 18h ocupa todas essas horas; um mais curto aparece **por cima**, no intervalo dele). Itens sem horário ficam na faixa **"dia todo"** no alto. A linha vermelha marca a hora de agora. **Dois cliques** num horário vazio cria um item ali.
+- **Semana por hora:** na visão **Semana** os compromissos aparecem numa grade de horas compacta, ocupando o tempo real (um evento das 9h às 18h ocupa todas essas horas). Itens que se sobrepõem ficam **lado a lado**, como no Google Agenda, para dar para ler todos; passe o mouse num bloco estreito para ele abrir inteiro. O botão **⤢ Ampliar semana** esconde o painel do dia e deixa a grade mais larga. Itens sem horário ficam na faixa **"dia todo"** no alto. A linha vermelha marca a hora de agora. **Dois cliques** num horário vazio cria um item ali.
 - **Hora de término também nas tarefas:** no formulário (e no "Adicionar neste dia…", campo **até**) tarefas aceitam início e fim, como os compromissos.
 - **Ações direto no calendário:** clique num item (no mês, na semana ou na lista) para **abrir/editar**; as tarefas têm uma **caixinha** para marcar como feita ali mesmo. Itens vindos do To Do's/cartões abrem um resumo com "marcar como feita" e "abrir onde foi cadastrado".
 - **Cores mais vivas:** nova paleta e itens preenchidos com a cor da categoria. Categorias que ainda usavam as cores escuras antigas foram trocadas automaticamente pelas novas; cores que você escolheu por fora da paleta ficam como estão.

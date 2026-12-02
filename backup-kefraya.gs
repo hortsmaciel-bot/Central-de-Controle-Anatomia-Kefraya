@@ -136,7 +136,7 @@ function doGet(e) {
   const p = (e && e.parameter) || {};
   const esperado = PropertiesService.getScriptProperties().getProperty('APP_TOKEN');
   if (!esperado || p.token !== esperado) return resposta_({ ok: false, erro: 'Código de acesso inválido.' });
-  if (p.acao === 'ping') return resposta_({ ok: true, mensagem: 'Script ativo.', versao: 2, agenda: true });
+  if (p.acao === 'ping') return resposta_({ ok: true, mensagem: 'Script ativo.', versao: 3, agenda: true });
   if (p.acao && String(p.acao).indexOf('agenda') === 0) {
     try { return resposta_(tratarAgenda_(p)); }
     catch (err) { return resposta_({ ok: false, erro: String(err && err.message ? err.message : err) }); }
@@ -226,7 +226,8 @@ function agendaListar_(p) {
       if (eventos.length >= MAX_EVENTOS_AGENDA) { truncado = true; return; }
       try {
         if (ev.getMyStatus && ev.getMyStatus() === CalendarApp.GuestStatus.NO) return;   // convite recusado
-        const o = { id: cal.getId() + '|' + ev.getId() + '|' + ev.getStartTime().getTime(), calId: cal.getId(), titulo: ev.getTitle() || '', local: ev.getLocation() || '' };
+        const o = { id: cal.getId() + '|' + ev.getId() + '|' + ev.getStartTime().getTime(), calId: cal.getId(), titulo: ev.getTitle() || '', local: ev.getLocation() || '', recorrente: false };
+        try { o.recorrente = !!ev.isRecurringEvent(); } catch (e) {}
         if (ev.isAllDayEvent()) {
           const d1 = dataIsoDe_(ev.getAllDayStartDate(), tz);
           const d2 = menosUmDia_(dataIsoDe_(ev.getAllDayEndDate(), tz), tz);    // o fim do Google é "exclusivo"
@@ -281,15 +282,19 @@ function acharEvento_(id) {
   return cal.getEventById(partes[1]);
 }
 
-/** Atualiza um evento criado pelo app. */
+const MSG_RECORRENTE_ = 'Este evento se repete (é uma série). Para não mexer na série inteira sem querer, altere-o direto no Google Agenda.';
+function eventoRecorrente_(ev) { try { return !!ev.isRecurringEvent(); } catch (e) { return false; } }
+
+/** Atualiza um evento (criado pelo app ou já existente no Google). Eventos recorrentes são recusados. */
 function agendaEditar_(p) {
   const ev = acharEvento_(p.id);
   if (!ev) throw new Error('Não achei esse evento no Google Agenda (talvez já tenha sido apagado lá).');
+  if (eventoRecorrente_(ev)) throw new Error(MSG_RECORRENTE_);
   const tz = fusoAgenda_();
   const c = lerCamposEvento_(p, tz);
   ev.setTitle(c.titulo);
   ev.setLocation(c.opts.location);
-  ev.setDescription(c.opts.description);
+  if (p.semNotas !== '1') ev.setDescription(c.opts.description);   // semNotas=1: preserva a descrição que já existe no Google
   if (c.diaInteiro) { if (c.multi) ev.setAllDayDates(c.ini, c.fimExclusivo); else ev.setAllDayDate(c.ini); }
   else ev.setTime(c.ini, c.fim);
   return { ok: true, id: p.id };
@@ -298,6 +303,7 @@ function agendaEditar_(p) {
 /** Apaga um evento (se ele já não existir, considera feito). */
 function agendaApagar_(p) {
   const ev = acharEvento_(p.id);
+  if (ev && eventoRecorrente_(ev)) throw new Error(MSG_RECORRENTE_);
   if (ev) ev.deleteEvent();
   return { ok: true };
 }

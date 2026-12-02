@@ -4224,6 +4224,7 @@ function agBase(){
         itens.push({
           key:'g:' + g.id, origem:'google', data:g.data, dataFim:(agIsoValido(g.dataFim) && g.dataFim > g.data) ? g.dataFim : '', hora:agHoraValida(g.horaIni) ? g.horaIni : '', horaFim:agHoraValida(g.horaFim) ? g.horaFim : '',
           titulo:g.titulo || '(sem título)', local:g.local || '', catId, cor:agCorItem(catId, corG), toggle:false, feito:false, origemLabel:'Google Agenda' + (cal.nome ? ' · ' + cal.nome : ''),
+          gEv:g, recorrente:!!g.recorrente,
         });
       });
     }
@@ -4276,6 +4277,8 @@ function agErroMsg(e){
   if(e && e.code === 'rede') return 'Não consegui falar com o script do Google (sem internet, ou o navegador bloqueou a resposta).';
   if(e && e.code === 'resposta') return 'O endereço do script respondeu algo inesperado. Confira se ele termina em /exec.';
   const m = String((e && e.message) || '');
+  if(/se repete/i.test(m)) return m;
+  if(/read.?only|somente leitura|permiss.*(escrever|editar)|cannot modify|not allowed|n[aã]o.*(permit|autoriz)/i.test(m)) return 'O Google não permitiu alterar este evento (a agenda é somente leitura para a conta do script, ou o evento é de outra pessoa). Altere direto no Google Agenda. (' + m + ')';
   if(/desconhecida/i.test(m)) return 'O script do Google ainda é a versão antiga (sem agenda). Cole o novo backup-kefraya.gs, rode "autorizarAgenda" e publique uma nova versão da implantação.';
   if(/autoriza|permiss|calendar|agenda/i.test(m)) return 'O Google pediu autorização para a agenda: no Apps Script rode "autorizarAgenda" e depois publique uma nova versão da implantação. (' + m + ')';
   return 'O script do Google recusou: ' + (m || 'erro desconhecido');
@@ -4442,6 +4445,87 @@ async function agExcluirEvento(id){
   return true;
 }
 
+/* ---- editar / excluir eventos que já existem no Google Agenda ---- */
+function agGoogleDoCache(key){
+  const c = agLerCache();
+  return c ? c.eventos.find(g => 'g:' + g.id === key) : null;
+}
+async function agGoogleOperar(acao, g, extra){
+  const params = Object.assign({ id: g.id }, extra || {});
+  return driveFetchJson(acao, 40000, params);
+}
+function agAbrirEventoGoogle(key){
+  const g = agGoogleDoCache(key);
+  if(!g){ toast('Evento não encontrado — sincronize de novo', true); return; }
+  const ov = agOverlay('agGEventOverlay', `
+    <h3 style="margin:0 0 4px;">Editar no Google Agenda</h3>
+    <p class="drive-help" style="margin:0 0 10px;">A alteração é gravada direto no seu Google Agenda. A descrição e os convidados do evento não são mexidos.</p>
+    <div class="ag-form">
+      <div class="field"><label for="aggTitulo">Título</label><input type="text" id="aggTitulo" maxlength="160" value="${escapeHtml(g.titulo || '')}" autocomplete="off"></div>
+      <div class="ag-form-row">
+        <div class="field"><label for="aggData">Data</label><input type="date" id="aggData" value="${g.data}"></div>
+        <div class="field"><label for="aggDataFim">Até <span class="field-note">(opcional)</span></label><input type="date" id="aggDataFim" value="${g.dataFim || ''}"></div>
+      </div>
+      <div class="ag-form-row">
+        <div class="field"><label for="aggHoraIni">Hora <span class="field-note">(vazio = dia todo)</span></label><input type="time" id="aggHoraIni" value="${g.horaIni || ''}"></div>
+        <div class="field"><label for="aggHoraFim">Hora final</label><input type="time" id="aggHoraFim" value="${g.horaFim || ''}"></div>
+      </div>
+      <div class="field"><label for="aggLocal">Local <span class="field-note">(opcional)</span></label><input type="text" id="aggLocal" maxlength="200" value="${escapeHtml(g.local || '')}"></div>
+    </div>
+    <div class="confirm-actions" style="margin-top:14px;justify-content:space-between;">
+      <button class="btn danger small" id="aggDel" type="button">Excluir do Google</button>
+      <div style="display:flex;gap:8px;"><button class="btn ghost small" id="aggCancel" type="button">Cancelar</button><button class="btn primary small" id="aggSave" type="button">Salvar no Google</button></div>
+    </div>`);
+  const q = (s) => ov.querySelector(s);
+  q('#aggCancel').onclick = () => ov.classList.remove('open');
+  q('#aggDel').onclick = async () => { ov.classList.remove('open'); const ok = await agExcluirEventoGoogle(key); if(!ok) ov.classList.add('open'); };
+  q('#aggSave').onclick = async () => {
+    const titulo = q('#aggTitulo').value.trim(), data = q('#aggData').value, dataFim = q('#aggDataFim').value;
+    const horaIni = q('#aggHoraIni').value, horaFim = horaIni ? q('#aggHoraFim').value : '';
+    if(!titulo){ toast('Escreva um título', true); return; }
+    if(!agIsoValido(data)){ toast('Escolha a data', true); return; }
+    if(dataFim && dataFim < data){ toast('A data final não pode ser antes da inicial', true); return; }
+    if(horaIni && horaFim && (dataFim || data) === data && horaFim <= horaIni){ toast('A hora final precisa ser depois da inicial', true); return; }
+    const btn = q('#aggSave'); btn.disabled = true; btn.textContent = 'Salvando…';
+    try{
+      await agGoogleOperar('agenda_editar', g, { titulo, data, dataFim: dataFim && dataFim > data ? dataFim : '', horaIni, horaFim, diaInteiro: horaIni ? '' : '1', local: q('#aggLocal').value.trim(), semNotas: '1' });
+      Object.assign(g, { titulo, data, dataFim: dataFim && dataFim > data ? dataFim : '', horaIni, horaFim, local: q('#aggLocal').value.trim() });
+      agGravarCache(agLerCache());
+      ov.classList.remove('open');
+      agSel = data; if(agRefForaDaVista(data)) agRef = data;
+      toast('Alterado no Google Agenda ✓');
+      agRefreshViews(); renderTabs();
+      agSyncGoogle({ silent:true });
+    }catch(e){
+      console.warn('agenda google editar', e);
+      toast(agErroMsg(e), true);
+      btn.disabled = false; btn.textContent = 'Salvar no Google';
+    }
+  };
+  ov.classList.add('open');
+  setTimeout(() => q('#aggTitulo').focus(), 40);
+}
+async function agExcluirEventoGoogle(key){
+  const g = agGoogleDoCache(key);
+  if(!g) return false;
+  const ok = await customConfirm(`Excluir "${g.titulo}" do seu Google Agenda?\nIsso apaga o evento lá também.`, { confirmLabel:'Excluir' });
+  if(!ok) return false;
+  try{
+    await agGoogleOperar('agenda_apagar', g);
+    const c = agLerCache();
+    c.eventos = c.eventos.filter(x => x !== g);
+    agGravarCache(c);
+    toast('Excluído do Google Agenda ✓');
+    agRefreshViews(); renderTabs();
+    agSyncGoogle({ silent:true });
+    return true;
+  }catch(e){
+    console.warn('agenda google apagar', e);
+    toast(agErroMsg(e), true);
+    return false;
+  }
+}
+
 function agAbrirCategorias(){
   const A = agData();
   const c = agLerCache();
@@ -4536,7 +4620,10 @@ function agLinhaHtml(it, mostrarAcoes){
   const k = escapeHtml(it.key);
   const acoes = !mostrarAcoes ? '' : (it.editavel
     ? `<button type="button" class="ag-ico" data-act="edit" data-key="${k}" title="Editar">✎</button><button type="button" class="ag-ico" data-act="del" data-key="${k}" title="Excluir">🗑</button>`
-    : (it.goto ? `<button type="button" class="ag-ico" data-act="goto" data-key="${k}" title="Abrir onde foi cadastrado">↗</button>` : ''));
+    : (it.origem === 'google'
+      ? (it.recorrente ? `<span class="ag-ico" title="Evento que se repete: altere direto no Google Agenda">🔁</span>`
+        : `<button type="button" class="ag-ico" data-act="gedit" data-key="${k}" title="Editar no Google Agenda">✎</button><button type="button" class="ag-ico" data-act="gdel" data-key="${k}" title="Excluir do Google Agenda">🗑</button>`)
+      : (it.goto ? `<button type="button" class="ag-ico" data-act="goto" data-key="${k}" title="Abrir onde foi cadastrado">↗</button>` : '')));
   return `<div class="ag-row ${it.feito ? 'done' : ''}" data-key="${k}" style="--c:${it.cor}">
     ${it.toggle ? `<input type="checkbox" class="ag-chk" data-act="toggle" data-key="${k}" ${it.feito ? 'checked' : ''} aria-label="Marcar como feito">` : '<span class="ag-chk-sp"></span>'}
     <span class="ag-bar"></span>
@@ -4705,6 +4792,8 @@ function agBindEventos(wrap){
       else if(a === 'detalhes'){ const t = wrap.querySelector('#agQT').value.trim(); return agAbrirEvento(null, { data: agSel, titulo: t, tipo: wrap.querySelector('#agQK').value, horaIni: wrap.querySelector('#agQH').value, catId: wrap.querySelector('#agQC').value }); }
       else if(a === 'edit'){ const id = key.split(':')[1]; return agAbrirEvento(id); }
       else if(a === 'del'){ await agExcluirEvento(key.split(':')[1]); return; }
+      else if(a === 'gedit') return agAbrirEventoGoogle(key);
+      else if(a === 'gdel'){ await agExcluirEventoGoogle(key); return; }
       else if(a === 'goto'){ const it = agBase().find(x => x.key === key); if(it && it.goto) switchSection(it.goto); return; }
       agRender(wrap);
       return;

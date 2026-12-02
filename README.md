@@ -317,7 +317,9 @@ O app usa o **mesmo script do Google do backup** (`backup-kefraya.gs`) — não 
 
 Se o botão "Backup no Drive" já funciona, o endereço e o código de acesso já estão no app. Se a mensagem disser que o script é a "versão antiga", repita os passos 1 a 3.
 
-**Criar no Google:** ao criar um compromisso, marque **"Também criar no Google Agenda"** — ele nasce no seu calendário principal e, depois, editar/excluir aqui também atualiza lá. Eventos que nasceram no Google são só lidos pelo app (para mudar, edite no Google).
+**Criar no Google:** ao criar um compromisso, marque **"Também criar no Google Agenda"** — ele nasce no seu calendário principal e, depois, editar/excluir aqui também atualiza lá. Eventos que já existiam no Google também podem ser **editados (✎) e excluídos (🗑) pelo app**: título, data, hora e local são gravados direto no Google (a descrição e os convidados não são mexidos). Eventos que **se repetem** (séries) aparecem com 🔁 e só podem ser alterados no próprio Google, para você não mexer na série inteira sem querer. Agendas somente leitura (como as assinadas por link) não aceitam alteração — o app avisa.
+
+*Atualizou o app mas o ✎ dá erro?* O script do Google também precisa ser atualizado: cole o novo `backup-kefraya.gs` e crie uma **nova versão** da implantação (teste: `…/exec?acao=ping&token=SEU_CODIGO` deve mostrar `"versao":3`).
 
 **Privacidade:** os eventos lidos do Google ficam guardados **só no navegador** de quem sincronizou (não vão para o quadro compartilhado). Já os compromissos criados no app e o endereço/código do script ficam no quadro compartilhado — quem entra com login na Central enxerga isso, então só use a ligação com o Google se todo mundo que tem login puder ver a sua agenda por ali.
 

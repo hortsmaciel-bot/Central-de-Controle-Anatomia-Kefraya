@@ -789,6 +789,8 @@
   .rel-items-table input[type=text]:focus, .rel-items-table input[type=time]:focus, .rel-items-table textarea:focus{ background:var(--canvas); border-color:var(--accent); }
   .rel-item-num{ font-family:var(--font-display); font-size:12px; color:var(--ink-faint); text-align:center; width:28px; }
   .rel-color-cell{ white-space:nowrap; padding:6px 5px !important; }
+  .rel-items-table tr[style*="background"] input, .rel-items-table tr[style*="background"] textarea{ color:#1b1f24; }
+  .rel-items-table tr[style*="background"] td{ color:#1b1f24; }
   .rel-color-swatch{
     display:inline-block; width:17px; height:17px; margin:1px 2px; padding:0;
     border-radius:5px; border:1.5px solid var(--border); cursor:pointer; vertical-align:middle;
@@ -6718,8 +6720,8 @@ function renderConferenciaHistory(host){
 }
 
 /* ---------- Tempos e Movimentos do Evento — informativo operacional de 1 página para a gestão do prédio ---------- */
-function freshTmCrono(){ return { id: uid(), dia:'', ini:'', fim:'', atividade:'', local:'', resp:'' }; }
-function freshTmApoio(texto){ return { id: uid(), dia:'', ini:'', fim:'', apoio: texto || '', local:'', obs:'' }; }
+function freshTmCrono(){ return { id: uid(), dia:'', ini:'', fim:'', atividade:'', local:'', resp:'', cor:'' }; }
+function freshTmApoio(texto){ return { id: uid(), dia:'', ini:'', fim:'', apoio: texto || '', local:'', obs:'', cor:'' }; }
 function freshTmEventoDraft(preserve){
   preserve = preserve || {};
   return {
@@ -6733,6 +6735,18 @@ function freshTmEventoDraft(preserve){
     emitidoPor: preserve.emitidoPor || '',
   };
 }
+/* cores para destacar momentos do evento (hex = fundo da linha; forte = barra lateral no PDF) */
+const TM_CORES = [
+  { key:'', label:'Sem cor' },
+  { key:'amarelo', label:'Amarelo', hex:'#fff1a8', forte:'#e6b800' },
+  { key:'verde', label:'Verde', hex:'#cdf0d4', forte:'#2e9e55' },
+  { key:'azul', label:'Azul', hex:'#cfe4ff', forte:'#2f6bff' },
+  { key:'rosa', label:'Rosa', hex:'#ffd3e2', forte:'#e8309c' },
+  { key:'laranja', label:'Laranja', hex:'#ffddb8', forte:'#ff9500' },
+  { key:'roxo', label:'Roxo', hex:'#e2d6ff', forte:'#8e4dff' },
+];
+const tmCor = (key) => TM_CORES.find(c => c.key && c.key === key) || null;
+const hexRgbTm = (h) => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
 const TM_CRONO_COLS = [
   { key:'dia', label:'Dia (se houver mais de um)', type:'date' },
   { key:'ini', label:'Início', type:'time' },
@@ -6740,6 +6754,7 @@ const TM_CRONO_COLS = [
   { key:'atividade', label:'Atividade / movimentação', placeholder:'Ex.: Chegada da equipe da empresa e montagem de material', type:'text' },
   { key:'local', label:'Local / sala', placeholder:'Ex.: Laboratório 2', type:'text' },
   { key:'resp', label:'Responsável', placeholder:'Ex.: Equipe ITC', type:'text' },
+  { key:'cor', label:'Cor (destaque no PDF)', type:'color', options: TM_CORES },
 ];
 const TM_APOIO_COLS = [
   { key:'dia', label:'Dia (se houver mais de um)', type:'date' },
@@ -6748,6 +6763,7 @@ const TM_APOIO_COLS = [
   { key:'apoio', label:'Apoio necessário do prédio / equipe', placeholder:'Ex.: Limpeza das salas e banheiros', type:'text' },
   { key:'local', label:'Local', placeholder:'Ex.: 2º andar', type:'text' },
   { key:'obs', label:'Observação', placeholder:'Opcional', type:'text' },
+  { key:'cor', label:'Cor (destaque no PDF)', type:'color', options: TM_CORES },
 ];
 const TM_APOIO_PRESETS = ['Abertura do prédio / recepção', 'Montagem de salas e mobiliário', 'Limpeza antes do evento', 'Limpeza durante o evento (pausas)', 'Limpeza final', 'Segurança / portaria', 'Carga e descarga de material', 'Descarte de resíduos'];
 function tmFraseData(ini, fim){
@@ -6811,7 +6827,7 @@ function buildTmEventoSection(host){
 
       <div class="subsection">
         <h5><span>Cronograma do evento</span></h5>
-        <p class="field-help" style="margin:-2px 0 8px;">Cada linha é uma etapa: chegada da empresa, montagem, abertura, pausas/coffee, almoço, encerramento, desmontagem…</p>
+        <p class="field-help" style="margin:-2px 0 8px;">Cada linha é uma etapa: chegada da empresa, montagem, abertura, pausas/coffee, almoço, encerramento, desmontagem… Use a <strong>cor</strong> no fim da linha para destacar momentos separados do evento (a cor sai no PDF).</p>
         <div class="rel-items-table-wrap scrollbar"><table class="rel-items-table ret-table" id="tmvCronoTable"></table></div>
         <div class="sem-card-actions">
           <button class="btn small" id="tmvAddCrono" type="button">+ Adicionar etapa</button>
@@ -7980,10 +7996,13 @@ function buildTmEventoPages(report, k){
       const wr = todas.map((c, ci) => String(vals[ci] == null ? '' : vals[ci]).split('\n').flatMap(part => pdfWrapText(part, c.w - 9, fs, ci === 0 ? { bold:true } : undefined)));
       const rh = Math.max(15 * k + 4, Math.max(...wr.map(a => a.length)) * lh + pad);
       if(y + rh > bottomLimit){ newPage(); cabec(); }
-      if(i % 2) { ctx.setFill(...TINT); ctx.fillRect(marginX, y, contentW, rh); }
+      const cc = tmCor(r.cor);
+      if(cc){ ctx.setFill(...hexRgbTm(cc.hex)); ctx.fillRect(marginX, y, contentW, rh); }
+      else if(i % 2) { ctx.setFill(...TINT); ctx.fillRect(marginX, y, contentW, rh); }
       ctx.setStroke(...BORDER); ctx.setLineWidth(.5); ctx.strokeRect(marginX, y, contentW, rh);
+      if(cc){ ctx.setFill(...hexRgbTm(cc.forte)); ctx.fillRect(marginX, y, 4, rh); }
       let x = marginX;
-      wr.forEach((lines, ci) => { lines.forEach((ln, li) => ctx.text(x + 5, y + 3 + lh * (li + 1) - 2.5, ln, {size:fs, bold: ci === 0, color: ci === 0 ? TEAL : INK})); x += todas[ci].w; });
+      wr.forEach((lines, ci) => { lines.forEach((ln, li) => ctx.text(x + (ci === 0 ? 9 : 5), y + 3 + lh * (li + 1) - 2.5, ln, {size:fs, bold: ci === 0, color: ci === 0 ? TEAL : INK})); x += todas[ci].w; });
       y += rh;
     });
   }

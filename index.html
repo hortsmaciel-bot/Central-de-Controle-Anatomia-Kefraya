@@ -1494,7 +1494,7 @@ function mkCard(opts){
 
 /* ---------- Seed data (transcrito do quadro anterior, como ponto de partida) ---------- */
 function seedData(){
-  const data = { sectionsConfig: cloneDefaultSections(), sections: {}, meta: { seededAt: Date.now() }, retiradas: [], projetos: [], unitInfo: {}, reportSigner: { name:'', role:'' }, reports: { utilizacao: [], termo: [], transporte: [], semanal: [], conferencia: [] }, reportDrafts: { utilizacao: null, termo: null, transporte: null, semanal: null, conferencia: null }, reportUiType: 'utilizacao', transporteCounter: 0, camaras: { lista: [], leituras: [], notas: {} }, agenda: agNovoDado(), capacitacao: cpNovoDado(), tabOrder: [], tabsHidden: [], settings: { backupScriptUrl: '', backupScriptToken: '' } };
+  const data = { sectionsConfig: cloneDefaultSections(), sections: {}, meta: { seededAt: Date.now() }, retiradas: [], projetos: [], unitInfo: {}, reportSigner: { name:'', role:'' }, reports: { utilizacao: [], termo: [], transporte: [], semanal: [], conferencia: [], tmevento: [] }, reportDrafts: { utilizacao: null, termo: null, transporte: null, semanal: null, conferencia: null, tmevento: null }, reportUiType: 'utilizacao', transporteCounter: 0, camaras: { lista: [], leituras: [], notas: {} }, agenda: agNovoDado(), capacitacao: cpNovoDado(), tabOrder: [], tabsHidden: [], settings: { backupScriptUrl: '', backupScriptToken: '' } };
   for(const s of DEFAULT_SECTIONS){
     data.sections[s.id] = {};
     for(const c of s.columns) data.sections[s.id][c.id] = [];
@@ -1709,17 +1709,19 @@ function normalizeState(data){
   if(!Array.isArray(data.reports.transporte)) data.reports.transporte = [];
   if(!Array.isArray(data.reports.semanal)) data.reports.semanal = [];
   if(!Array.isArray(data.reports.conferencia)) data.reports.conferencia = [];
-  if(!data.reportDrafts || typeof data.reportDrafts !== 'object') data.reportDrafts = { utilizacao: null, termo: null, transporte: null, semanal: null, conferencia: null };
+  if(!Array.isArray(data.reports.tmevento)) data.reports.tmevento = [];
+  if(!data.reportDrafts || typeof data.reportDrafts !== 'object') data.reportDrafts = { utilizacao: null, termo: null, transporte: null, semanal: null, conferencia: null, tmevento: null };
   delete data.reportDrafts.tempos;
   if(data.reportDrafts.transporte === undefined) data.reportDrafts.transporte = null;
   if(data.reportDrafts.semanal === undefined) data.reportDrafts.semanal = null;
   if(data.reportDrafts.conferencia === undefined) data.reportDrafts.conferencia = null;
+  if(data.reportDrafts.tmevento === undefined) data.reportDrafts.tmevento = null;
   // migrate the old single-draft shape (pre-Termo de Utilização) into the new per-type map
   if(data.reportDraft && typeof data.reportDraft === 'object' && !data.reportDrafts.utilizacao){
     data.reportDrafts.utilizacao = data.reportDraft;
   }
   delete data.reportDraft;
-  if(!['utilizacao','termo','transporte','semanal','conferencia'].includes(data.reportUiType)) data.reportUiType = 'utilizacao';
+  if(!['utilizacao','termo','transporte','semanal','conferencia','tmevento'].includes(data.reportUiType)) data.reportUiType = 'utilizacao';
   if(typeof data.transporteCounter !== 'number' || data.transporteCounter < 0) data.transporteCounter = 0;
   // o contador nunca pode voltar pra trás de um código já emitido, mesmo que
   // algum registro tenha sido editado/importado manualmente.
@@ -2335,7 +2337,7 @@ function renderTabs(){
     else if(s.id === 'eventos') count = `<span class="tab-count">${(state.projetos||[]).reduce((n, p) => n + (p.tarefas||[]).filter(t => !t.feito).length, 0)}</span>`;
     else if(s.id === 'agenda'){ const c = agContagemTab(); count = c.atr ? `<span class="tab-count tab-alert" title="Itens atrasados">⚠ ${c.atr}</span>` : `<span class="tab-count" title="Pendentes hoje">${c.dia}</span>`; }
     else if(s.id === 'capacitacao') count = `<span class="tab-count" title="Técnicos cadastrados">${((state.capacitacao || {}).tecnicos || []).length}</span>`;
-    else if(s.id === 'relatorios') count = `<span class="tab-count">${(state.reports.utilizacao||[]).length + (state.reports.termo||[]).length + (state.reports.transporte||[]).length + (state.reports.semanal||[]).length + (state.reports.conferencia||[]).length}</span>`;
+    else if(s.id === 'relatorios') count = `<span class="tab-count">${(state.reports.utilizacao||[]).length + (state.reports.termo||[]).length + (state.reports.transporte||[]).length + (state.reports.semanal||[]).length + (state.reports.conferencia||[]).length + (state.reports.tmevento||[]).length}</span>`;
     else if(s.id !== 'dashboard') count = `<span class="tab-count">${countActive(s.id)}</span>`;
     return `<button class="tab-btn ${currentSectionId===s.id?'active':''}" data-accent="${s.id}" data-nav="${s.id}">
       <span class="tab-dot"></span>${s.icon ? s.icon+' ' : ''}${escapeHtml(s.label)} ${count}
@@ -5405,6 +5407,7 @@ const REPORT_TYPES = [
   { id:'transporte', label:'Protocolo de Transporte', icon:'🚑' },
   { id:'semanal', label:'Ações Semanais do Técnico', icon:'🗓️' },
   { id:'conferencia', label:'Conferência de Peças', icon:'🔎' },
+  { id:'tmevento', label:'Tempos e Movimentos do Evento', icon:'⏱️' },
 ];
 
 function freshUtilizacaoDraft(preserve){
@@ -5631,6 +5634,7 @@ function buildRelatorios(){
   else if(state.reportUiType === 'transporte') buildTransporteSection(host);
   else if(state.reportUiType === 'semanal') buildSemanalSection(host);
   else if(state.reportUiType === 'conferencia') buildConferenciaSection(host);
+  else if(state.reportUiType === 'tmevento') buildTmEventoSection(host);
   else buildUtilizacaoSection(host);
 
   return wrap;
@@ -6713,6 +6717,183 @@ function renderConferenciaHistory(host){
   }));
 }
 
+/* ---------- Tempos e Movimentos do Evento — informativo operacional de 1 página para a gestão do prédio ---------- */
+function freshTmCrono(){ return { id: uid(), dia:'', ini:'', fim:'', atividade:'', local:'', resp:'' }; }
+function freshTmApoio(texto){ return { id: uid(), dia:'', ini:'', fim:'', apoio: texto || '', local:'', obs:'' }; }
+function freshTmEventoDraft(preserve){
+  preserve = preserve || {};
+  return {
+    unidade: preserve.unidade || 'jds',
+    gestora: preserve.gestora || '',
+    evento:'', empresa:'', dataIni:'', dataFim:'', local:'', participantes:'',
+    empresaResp:'', empresaFone:'', itcResp: preserve.itcResp || '', itcFone: preserve.itcFone || '',
+    cronograma: Array.from({length:5}, freshTmCrono),
+    apoio: [],
+    observacoes:'',
+    emitidoPor: preserve.emitidoPor || '',
+  };
+}
+const TM_CRONO_COLS = [
+  { key:'dia', label:'Dia (se houver mais de um)', type:'date' },
+  { key:'ini', label:'Início', type:'time' },
+  { key:'fim', label:'Término', type:'time' },
+  { key:'atividade', label:'Atividade / movimentação', placeholder:'Ex.: Chegada da equipe da empresa e montagem de material', type:'text' },
+  { key:'local', label:'Local / sala', placeholder:'Ex.: Laboratório 2', type:'text' },
+  { key:'resp', label:'Responsável', placeholder:'Ex.: Equipe ITC', type:'text' },
+];
+const TM_APOIO_COLS = [
+  { key:'dia', label:'Dia (se houver mais de um)', type:'date' },
+  { key:'ini', label:'Início', type:'time' },
+  { key:'fim', label:'Término', type:'time' },
+  { key:'apoio', label:'Apoio necessário do prédio / equipe', placeholder:'Ex.: Limpeza das salas e banheiros', type:'text' },
+  { key:'local', label:'Local', placeholder:'Ex.: 2º andar', type:'text' },
+  { key:'obs', label:'Observação', placeholder:'Opcional', type:'text' },
+];
+const TM_APOIO_PRESETS = ['Abertura do prédio / recepção', 'Montagem de salas e mobiliário', 'Limpeza antes do evento', 'Limpeza durante o evento (pausas)', 'Limpeza final', 'Segurança / portaria', 'Carga e descarga de material', 'Descarte de resíduos'];
+function tmFraseData(ini, fim){
+  const f = (d) => d ? `${semanalWeekday(d)}, ${fmtDate(d)}` : '';
+  if(ini && fim && fim !== ini) return `${f(ini)} a ${f(fim)}`;
+  return f(ini || fim);
+}
+/* menor início e maior término entre cronograma e apoio = janela em que o prédio precisa estar pronto/atendido */
+function tmJanela(rep){
+  const horas = [];
+  [...(rep.cronograma || []), ...(rep.apoio || [])].forEach(r => { if(agHoraValida(r.ini)) horas.push(r.ini); if(agHoraValida(r.fim)) horas.push(r.fim); });
+  if(!horas.length) return '';
+  horas.sort();
+  return horas[0] === horas[horas.length - 1] ? horas[0] : `${horas[0]} às ${horas[horas.length - 1]}`;
+}
+function tmOrdenar(lista){
+  lista.sort((a, b) => ((a.dia || '9999') + (a.ini || '99:99')).localeCompare((b.dia || '9999') + (b.ini || '99:99')));
+}
+function tmVazia(r, campos){ return campos.every(k => !(r[k] || '').trim()); }
+
+function buildTmEventoSection(host){
+  if(!state.reportDrafts.tmevento) state.reportDrafts.tmevento = freshTmEventoDraft();
+  const draft = state.reportDrafts.tmevento;
+  if(!Array.isArray(draft.cronograma)) draft.cronograma = [freshTmCrono()];
+  if(!Array.isArray(draft.apoio)) draft.apoio = [];
+  const unitInfo = state.unitInfo[draft.unidade] || {};
+  host.innerHTML = `
+    <div class="rel-form panel">
+      <p class="field-help" style="margin:0 0 10px;">Informativo objetivo, <strong>de 1 página</strong>, para a gestão geral do prédio: quem é o responsável da empresa, o cronograma do evento e em que horários precisamos de apoio (abertura, montagem, limpeza etc.). Se houver muitas linhas, o PDF reduz a letra automaticamente para continuar em 1 página.</p>
+      <div class="field-row">
+        <div class="field">
+          <label>Unidade do evento</label>
+          <select id="tmvUnidade">${Object.keys(UNIT_REPORT_LABELS).map(id => `<option value="${id}" ${draft.unidade===id?'selected':''}>ITC ${escapeHtml(UNIT_REPORT_LABELS[id])}</option>`).join('')}</select>
+        </div>
+        <div class="field">
+          <label>Endereço da unidade <span class="field-note">(rodapé do PDF)</span></label>
+          <input type="text" id="tmvEndereco" value="${escapeHtml(unitInfo.address||'')}" placeholder="Rua, número — bairro — cidade/UF">
+        </div>
+        <div class="field">
+          <label>Telefone</label>
+          <input type="text" id="tmvTelefone" value="${escapeHtml(unitInfo.phone||'')}" placeholder="+55 ...">
+        </div>
+      </div>
+      <div class="field-row">
+        <div class="field"><label>Para <span class="field-note">(gestor(a) do prédio)</span></label><input type="text" id="tmvGestora" value="${escapeHtml(draft.gestora||'')}" placeholder="Nome da gestora geral do prédio"></div>
+        <div class="field"><label>Evento / curso</label><input type="text" id="tmvEvento" value="${escapeHtml(draft.evento||'')}" placeholder="Ex.: Curso de artroscopia"></div>
+        <div class="field"><label>Empresa / cliente</label><input type="text" id="tmvEmpresa" value="${escapeHtml(draft.empresa||'')}" placeholder="Ex.: Stryker"></div>
+      </div>
+      <div class="field-row">
+        <div class="field"><label>Data (ou 1º dia)</label><input type="date" id="tmvDataIni" value="${draft.dataIni||''}"></div>
+        <div class="field"><label>Último dia <span class="field-note">(se for mais de um)</span></label><input type="date" id="tmvDataFim" value="${draft.dataFim||''}"></div>
+        <div class="field"><label>Local / sala(s) no ITC</label><input type="text" id="tmvLocal" value="${escapeHtml(draft.local||'')}" placeholder="Ex.: Laboratório 2 e sala de aula"></div>
+        <div class="field"><label>Participantes <span class="field-note">(aprox.)</span></label><input type="text" id="tmvPart" value="${escapeHtml(draft.participantes||'')}" placeholder="Ex.: 24"></div>
+      </div>
+      <div class="field-row">
+        <div class="field"><label>Responsável da empresa</label><input type="text" id="tmvEmpResp" value="${escapeHtml(draft.empresaResp||'')}" placeholder="Nome (e cargo)"></div>
+        <div class="field"><label>Contato da empresa</label><input type="text" id="tmvEmpFone" value="${escapeHtml(draft.empresaFone||'')}" placeholder="Telefone / e-mail"></div>
+        <div class="field"><label>Responsável ITC no dia</label><input type="text" id="tmvItcResp" value="${escapeHtml(draft.itcResp||'')}" placeholder="Nome"></div>
+        <div class="field"><label>Contato ITC</label><input type="text" id="tmvItcFone" value="${escapeHtml(draft.itcFone||'')}" placeholder="Telefone"></div>
+      </div>
+
+      <div class="subsection">
+        <h5><span>Cronograma do evento</span></h5>
+        <p class="field-help" style="margin:-2px 0 8px;">Cada linha é uma etapa: chegada da empresa, montagem, abertura, pausas/coffee, almoço, encerramento, desmontagem…</p>
+        <div class="rel-items-table-wrap scrollbar"><table class="rel-items-table ret-table" id="tmvCronoTable"></table></div>
+        <div class="sem-card-actions">
+          <button class="btn small" id="tmvAddCrono" type="button">+ Adicionar etapa</button>
+          <button class="btn small ghost" id="tmvOrdCrono" type="button">Ordenar por horário</button>
+        </div>
+      </div>
+
+      <div class="subsection">
+        <h5><span>Apoio necessário do prédio / equipe (horários)</span></h5>
+        <p class="field-help" style="margin:-2px 0 8px;">Em que horário precisamos de gente para abrir, organizar, limpar etc. Clique num atalho para já adicionar a linha e depois preencha o horário.</p>
+        <div class="td-chips" id="tmvPresets" style="margin-bottom:8px;">${TM_APOIO_PRESETS.map((t, i) => `<button type="button" class="td-chip" data-tmpreset="${i}">+ ${escapeHtml(t)}</button>`).join('')}</div>
+        <div class="rel-items-table-wrap scrollbar"><table class="rel-items-table ret-table" id="tmvApoioTable"></table></div>
+        <div class="sem-card-actions">
+          <button class="btn small" id="tmvAddApoio" type="button">+ Outra linha de apoio</button>
+          <button class="btn small ghost" id="tmvOrdApoio" type="button">Ordenar por horário</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Observações importantes <span class="field-note">(acesso, estacionamento, material biológico, ar-condicionado, resíduos…)</span></label>
+        <textarea id="tmvObs" rows="3" placeholder="Ex.: Entrada de material pela doca às 7h30. Solicitamos limpeza do laboratório apenas após a saída da equipe.">${escapeHtml(draft.observacoes||'')}</textarea>
+      </div>
+      <div class="field-row">
+        <div class="field"><label>Emitido por <span class="field-note">(opcional)</span></label><input type="text" id="tmvEmitido" value="${escapeHtml(draft.emitidoPor||'')}" placeholder="Seu nome e cargo"></div>
+      </div>
+      <div class="rel-form-actions">
+        <button class="btn ghost" id="tmvClear" type="button">Limpar formulário</button>
+        <button class="btn primary" id="tmvGenerate" type="button">⭳ Gerar PDF (1 página)</button>
+      </div>
+    </div>
+    <div class="panel"><h3>🗂 Histórico de informativos emitidos</h3><div id="tmvHistory"></div></div>`;
+  const $ = (id) => host.querySelector('#' + id);
+  $('tmvUnidade').addEventListener('change', (e) => { draft.unidade = e.target.value; saveData(true); renderMain(); });
+  $('tmvEndereco').addEventListener('change', (e) => { state.unitInfo[draft.unidade] = state.unitInfo[draft.unidade] || {}; state.unitInfo[draft.unidade].address = e.target.value.trim(); saveData(true); });
+  $('tmvTelefone').addEventListener('change', (e) => { state.unitInfo[draft.unidade] = state.unitInfo[draft.unidade] || {}; state.unitInfo[draft.unidade].phone = e.target.value.trim(); saveData(true); });
+  [['tmvGestora','gestora'],['tmvEvento','evento'],['tmvEmpresa','empresa'],['tmvDataIni','dataIni'],['tmvDataFim','dataFim'],['tmvLocal','local'],['tmvPart','participantes'],['tmvEmpResp','empresaResp'],['tmvEmpFone','empresaFone'],['tmvItcResp','itcResp'],['tmvItcFone','itcFone'],['tmvObs','observacoes'],['tmvEmitido','emitidoPor']]
+    .forEach(([id, key]) => $(id).addEventListener('change', (e) => { draft[key] = e.target.value; saveData(true); }));
+  const cT = $('tmvCronoTable'), aT = $('tmvApoioTable');
+  const redesenha = () => { renderItemsEditTable(cT, draft.cronograma, TM_CRONO_COLS); renderItemsEditTable(aT, draft.apoio, TM_APOIO_COLS); };
+  redesenha();
+  $('tmvAddCrono').addEventListener('click', () => { draft.cronograma.push(freshTmCrono()); saveData(true); redesenha(); });
+  $('tmvAddApoio').addEventListener('click', () => { draft.apoio.push(freshTmApoio('')); saveData(true); redesenha(); });
+  $('tmvOrdCrono').addEventListener('click', () => { tmOrdenar(draft.cronograma); saveData(true); redesenha(); });
+  $('tmvOrdApoio').addEventListener('click', () => { tmOrdenar(draft.apoio); saveData(true); redesenha(); });
+  host.querySelectorAll('[data-tmpreset]').forEach(b => b.addEventListener('click', () => {
+    draft.apoio.push(freshTmApoio(TM_APOIO_PRESETS[Number(b.dataset.tmpreset)])); saveData(true); redesenha();
+  }));
+  $('tmvClear').addEventListener('click', async () => {
+    const ok = await customConfirm('Limpar todos os campos do formulário? O histórico já emitido não será afetado.', { confirmLabel:'Limpar' });
+    if(ok){ state.reportDrafts.tmevento = freshTmEventoDraft({ unidade: draft.unidade, gestora: draft.gestora, itcResp: draft.itcResp, itcFone: draft.itcFone, emitidoPor: draft.emitidoPor }); saveData(true); renderMain(); }
+  });
+  $('tmvGenerate').addEventListener('click', () => exportTmEventoPDF(draft));
+  renderTmEventoHistory($('tmvHistory'));
+}
+function renderTmEventoHistory(host){
+  const list = (state.reports.tmevento || []).slice().sort((a, b) => b.createdAt - a.createdAt);
+  if(!list.length){ host.innerHTML = `<div class="empty-mini">Nenhum informativo emitido ainda. Preencha o formulário acima e clique em "Gerar PDF".</div>`; return; }
+  host.innerHTML = list.map(r => `
+    <div class="rel-history-item" data-id="${r.id}">
+      <div class="rel-history-main">
+        <strong>${escapeHtml(r.evento || 'Sem nome')} · ${escapeHtml(r.empresa || 'sem empresa')}</strong>
+        <div>ITC ${escapeHtml(UNIT_REPORT_LABELS[r.unidade]||'')} · ${escapeHtml(fmtDate(r.dataIni) || 'sem data')}</div>
+      </div>
+      <div class="rel-history-actions">
+        <button class="btn small ghost" data-tmload="${r.id}">↺ Carregar</button>
+        <button class="btn small" data-tmdl="${r.id}">⭳ Baixar de novo</button>
+        <button class="btn small danger" data-tmrm="${r.id}">Excluir</button>
+      </div>
+    </div>`).join('');
+  host.querySelectorAll('[data-tmload]').forEach(btn => btn.addEventListener('click', async (e) => {
+    const rec = list.find(r => r.id === e.target.dataset.tmload); if(!rec) return;
+    const ok = await customConfirm('Carregar este informativo no formulário? Os dados atuais do formulário serão substituídos.', { confirmLabel:'Carregar' });
+    if(ok){ const copy = JSON.parse(JSON.stringify(rec)); delete copy.id; delete copy.createdAt; state.reportDrafts.tmevento = copy; saveData(true); renderMain(); }
+  }));
+  host.querySelectorAll('[data-tmdl]').forEach(btn => btn.addEventListener('click', (e) => { const rec = list.find(r => r.id === e.target.dataset.tmdl); if(rec) exportTmEventoPDF(rec, { archive:false }); }));
+  host.querySelectorAll('[data-tmrm]').forEach(btn => btn.addEventListener('click', async (e) => {
+    const id = e.target.dataset.tmrm;
+    const ok = await customConfirm('Excluir este informativo do histórico? O PDF já baixado não será afetado.', { confirmLabel:'Excluir' });
+    if(ok){ state.reports.tmevento = state.reports.tmevento.filter(r => r.id !== id); saveData(true); renderTabs(); renderMain(); }
+  }));
+}
+
 /* ---------- Protocolo de Transporte — form ---------- */
 function buildTransporteSection(host){
   if(!state.reportDrafts.transporte) state.reportDrafts.transporte = freshTransporteDraft();
@@ -7724,6 +7905,155 @@ async function exportTermoPDF(report, opts){
     toast('Não foi possível gerar o PDF — tente novamente', true);
   }finally{
     if(btn){ btn.disabled = false; btn.textContent = '⭳ Gerar PDF'; }
+  }
+}
+
+/* ---------- Tempos e Movimentos do Evento — PDF (1 página; reduz a letra se houver muitas linhas) ---------- */
+function buildTmEventoPages(report, k){
+  const pageW = 595.28, pageH = 841.89, marginX = 36;
+  const contentW = pageW - marginX*2;
+  const RUST=[168,118,62], TEAL=[20,48,45], TINT=[245,247,246], BORDER=[223,230,226],
+        INK=[22,33,28], INKSOFT=[84,101,93], FAINT=[140,150,145], WHITE=[255,255,255], AMBER=[253,243,224];
+  const unitLabel = UNIT_REPORT_LABELS[report.unidade] || 'GRUPO KEFRAYA';
+  const unitInfo = (state.unitInfo && state.unitInfo[report.unidade]) || {};
+  const bottomLimit = pageH - 52;
+  const fs = 8.4 * k, lh = 10.4 * k, pad = 6 * k;
+  const cron = (report.cronograma || []).filter(r => !tmVazia(r, ['ini','fim','atividade','local','resp']));
+  const apoio = (report.apoio || []).filter(r => !tmVazia(r, ['ini','fim','apoio','local','obs']));
+  const multiDia = new Set([...cron, ...apoio].map(r => r.dia).filter(Boolean)).size > 0;
+
+  const pages = [];
+  let ctx = makePdfCtx(pageW, pageH); pages.push(ctx);
+  let y = 34;
+  const newPage = () => { ctx = makePdfCtx(pageW, pageH); pages.push(ctx); y = 36; ctx.text(marginX, y, `TEMPOS E MOVIMENTOS  |  ITC ${unitLabel}  (continuação)`, {bold:true, size:8.5, color:RUST}); y += 20; };
+  const ensure = (h) => { if(y + h > bottomLimit) newPage(); };
+
+  // cabeçalho
+  ctx.text(marginX, y, `TEMPOS E MOVIMENTOS  |  ITC ${unitLabel}`, {bold:true, size:8.8, color:RUST}); y += 22 * Math.max(k, .8);
+  ctx.text(marginX, y, 'Informativo Operacional do Evento', {size:19 * Math.max(k, .85), color:INK}); y += 15;
+  const sub = report.gestora && report.gestora.trim() ? `Para: ${report.gestora.trim()} — gestão geral do prédio` : 'Para a gestão geral do prédio — planejamento de acesso, montagem, apoio e limpeza';
+  ctx.text(marginX, y, sub, {size:9.2, color:INKSOFT}); y += 8;
+  ctx.setStroke(...TEAL); ctx.setLineWidth(1.2); ctx.line(marginX, y, pageW-marginX, y); y += 14 * k;
+
+  // caixa de identificação
+  const janela = tmJanela(report);
+  const quemEmp = [report.empresaResp, report.empresaFone].map(x => (x||'').trim()).filter(Boolean).join('\n');
+  const quemItc = [report.itcResp, report.itcFone].map(x => (x||'').trim()).filter(Boolean).join('\n');
+  const rows = [
+    [['EVENTO / CURSO', report.evento], ['EMPRESA / CLIENTE', report.empresa]],
+    [['DATA', tmFraseData(report.dataIni, report.dataFim)], ['LOCAL / SALA(S)', report.local]],
+    [['RESPONSÁVEL DA EMPRESA', quemEmp], ['RESPONSÁVEL ITC NO DIA', quemItc]],
+    [['PARTICIPANTES (APROX.)', report.participantes], ['JANELA DE USO DO PRÉDIO (INCLUI MONTAGEM / LIMPEZA)', janela]],
+  ];
+  const halfW = contentW / 2;
+  const lay = rows.map(row => { const w = row.map(c => String(c[1] || '—').split('\n').flatMap(part => pdfWrapText(part, halfW - 18, 9.6 * k, { bold:true })).slice(0, 3)); return { w, h: (15 + Math.max(...w.map(a => a.length)) * 11.4 + 5) * Math.max(k, .85) }; });
+  const boxH = lay.reduce((a, r) => a + r.h, 0), boxTop = y;
+  ctx.setFill(...TINT); ctx.fillRect(marginX, boxTop, contentW, boxH);
+  ctx.setStroke(...BORDER); ctx.setLineWidth(.7); ctx.strokeRect(marginX, boxTop, contentW, boxH); ctx.line(marginX + halfW, boxTop, marginX + halfW, boxTop + boxH);
+  let ry = boxTop;
+  lay.forEach((rl, ri) => {
+    if(ri > 0) ctx.line(marginX, ry, marginX + contentW, ry);
+    rows[ri].forEach((cell, ci) => {
+      const cx = marginX + ci * halfW;
+      ctx.text(cx + 9, ry + 11, cell[0], {bold:true, size:6.6, color:INKSOFT});
+      rl.w[ci].forEach((line, li) => ctx.text(cx + 9, ry + 11 + 11.4 * (li + 1) * Math.max(k, .85), line, {bold:true, size:9.6 * k, color: (ri === 3 && ci === 1) ? RUST : INK}));
+    });
+    ry += rl.h;
+  });
+  y = boxTop + boxH + 16 * k;
+
+  // tabelas
+  const horaTxt = (r) => { const h = r.ini ? (r.fim ? `${r.ini} – ${r.fim}` : r.ini) : (r.fim ? `até ${r.fim}` : '—'); return (multiDia && r.dia ? semanalShortDate(r.dia) + '\n' : '') + h; };
+  const hW = multiDia ? 84 : 80;
+  function tabela(titulo, cols, linhas, mapa){
+    ensure(40);
+    ctx.text(marginX, y, titulo, {bold:true, size:9.2, color:INK}); y += 8;
+    const restante = contentW - hW - cols.reduce((a, c) => a + c.w, 0);
+    const todas = [{ key:'_h', label:'HORÁRIO', w:hW }, ...cols.map((c, i) => i === 0 ? { ...c, w: c.w + restante } : c)];
+    const cabec = () => {
+      const hh = 8.5 * k + 9; ctx.setFill(...TEAL); ctx.fillRect(marginX, y, contentW, hh);
+      let x = marginX; todas.forEach(c => { ctx.text(x + 5, y + hh / 2 + 2.6, c.label, {bold:true, size:6.9 * k + .3, color:WHITE}); x += c.w; }); y += hh;
+    };
+    cabec();
+    linhas.forEach((r, i) => {
+      const vals = mapa(r);
+      const wr = todas.map((c, ci) => String(vals[ci] == null ? '' : vals[ci]).split('\n').flatMap(part => pdfWrapText(part, c.w - 9, fs, ci === 0 ? { bold:true } : undefined)));
+      const rh = Math.max(15 * k + 4, Math.max(...wr.map(a => a.length)) * lh + pad);
+      if(y + rh > bottomLimit){ newPage(); cabec(); }
+      if(i % 2) { ctx.setFill(...TINT); ctx.fillRect(marginX, y, contentW, rh); }
+      ctx.setStroke(...BORDER); ctx.setLineWidth(.5); ctx.strokeRect(marginX, y, contentW, rh);
+      let x = marginX;
+      wr.forEach((lines, ci) => { lines.forEach((ln, li) => ctx.text(x + 5, y + 3 + lh * (li + 1) - 2.5, ln, {size:fs, bold: ci === 0, color: ci === 0 ? TEAL : INK})); x += todas[ci].w; });
+      y += rh;
+    });
+  }
+  if(cron.length) tabela('CRONOGRAMA DO EVENTO', [{ key:'a', label:'ATIVIDADE / MOVIMENTAÇÃO', w:0 }, { key:'l', label:'LOCAL', w:100 }, { key:'r', label:'RESPONSÁVEL', w:96 }], cron, r => [horaTxt(r), r.atividade || '', r.local || '', r.resp || '']);
+  else { ensure(30); ctx.text(marginX, y, 'CRONOGRAMA DO EVENTO', {bold:true, size:9.2, color:INK}); y += 14; ctx.text(marginX, y, 'Nenhuma etapa informada.', {size:8.5, color:INKSOFT}); y += 14; }
+  y += 12 * k;
+  if(apoio.length){
+    tabela('APOIO NECESSÁRIO DO PRÉDIO / EQUIPE', [{ key:'a', label:'APOIO NECESSÁRIO', w:0 }, { key:'l', label:'LOCAL', w:100 }, { key:'o', label:'OBSERVAÇÃO', w:96 }], apoio, r => [horaTxt(r), r.apoio || '', r.local || '', r.obs || '']);
+    y += 12 * k;
+  }
+  // observações
+  const obsLines = (report.observacoes || '').trim() ? pdfWrapText(report.observacoes.trim(), contentW - 26, 9 * k + .3) : [];
+  if(obsLines.length){
+    const oh = obsLines.length * 12 * k + 14;
+    ensure(oh + 24);
+    ctx.text(marginX, y, 'OBSERVAÇÕES IMPORTANTES', {bold:true, size:9.2, color:INK}); y += 8;
+    ctx.setFill(...AMBER); ctx.fillRect(marginX, y, contentW, oh); ctx.setFill(...RUST); ctx.fillRect(marginX, y, 4, oh);
+    obsLines.forEach((ln, li) => ctx.text(marginX + 13, y + 13 + li * 12 * k, ln, {size:9 * k + .3, color:INK}));
+    y += oh + 10;
+  }
+  // emitido por
+  if((report.emitidoPor || '').trim()){ ensure(18); ctx.text(marginX, y + 6, `Emitido por: ${report.emitidoPor.trim()}${report.dataIni ? '' : ''}`, {size:8.5, color:INKSOFT}); }
+
+  const footer = [`ITC ${unitLabel}`, unitInfo.address, unitInfo.phone].filter(Boolean).join('  ·  ');
+  pages.forEach((p, idx) => {
+    p.setStroke(...BORDER); p.setLineWidth(.7); p.line(marginX, pageH-36, pageW-marginX, pageH-36);
+    p.text(marginX, pageH-23, footer, {bold:true, size:7.4, color:FAINT});
+    if(pages.length > 1) p.textRight(pageW-marginX, pageH-23, `Página ${idx+1} de ${pages.length}`, {size:7.4, color:FAINT});
+  });
+  return { pages, pageW, pageH };
+}
+function generateTmEventoPdfBlob(report){
+  let res = null;
+  for(const k of [1, .93, .86, .8, .74, .68]){ res = buildTmEventoPages(report, k); if(res.pages.length === 1) break; }
+  const pdfString = assemblePdf(res.pages.map(p => p.ops), res.pageW, res.pageH, res.pages.map(p => Array.from(p.usedImages)));
+  return pdfStringToBlob(pdfString);
+}
+async function exportTmEventoPDF(report, opts){
+  opts = opts || {};
+  const archive = opts.archive !== false;
+  const btn = document.getElementById('tmvGenerate');
+  if(btn){ btn.disabled = true; btn.textContent = 'Gerando PDF…'; }
+  try{
+    const blob = generateTmEventoPdfBlob(report);
+    const namePart = (report.evento || report.empresa || 'evento').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'');
+    const filename = `tempos-movimentos-${report.dataIni || camHoje()}-${namePart || 'evento'}.pdf`;
+    let handled = false;
+    try{
+      if(window.claude && typeof window.claude.use === 'function'){
+        const downloads = await window.claude.use('downloads');
+        if(downloads){ await downloads.save({ filename, data: blob }); handled = true; }
+      }
+    }catch(e){ if(e && e.code === 'declined'){ handled = true; } else console.warn('downloads capability failed for tmevento pdf', e); }
+    if(!handled){
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href = url; a.download = filename;
+      document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+    }
+    toast('PDF exportado');
+    if(archive){
+      const record = JSON.parse(JSON.stringify(report)); record.id = uid(); record.createdAt = Date.now();
+      state.reports.tmevento.push(record);
+      state.reportDrafts.tmevento = freshTmEventoDraft({ unidade: report.unidade, gestora: report.gestora, itcResp: report.itcResp, itcFone: report.itcFone, emitidoPor: report.emitidoPor });
+      saveData(true); renderTabs(); renderMain();
+    }
+  }catch(err){
+    console.warn('Falha ao gerar PDF de tempos e movimentos', err);
+    toast('Não foi possível gerar o PDF — tente novamente', true);
+  }finally{
+    if(btn){ btn.disabled = false; btn.textContent = '⭳ Gerar PDF (1 página)'; }
   }
 }
 
@@ -8874,7 +9204,7 @@ async function init(){
     const ok = await customConfirm('Apagar TODOS os dados salvos neste navegador (e na nuvem)? Essa ação não pode ser desfeita. As abas do menu são mantidas — só os cartões são apagados.', { confirmLabel:'Apagar tudo' });
     if(ok){
       const keepSections = (state && Array.isArray(state.sectionsConfig) && state.sectionsConfig.length) ? state.sectionsConfig : cloneDefaultSections();
-      state = { sectionsConfig: keepSections, sections: Object.fromEntries(keepSections.map(s => [s.id, Object.fromEntries(s.columns.map(c => [c.id, []]))])), meta:{}, retiradas:[], projetos:[], unitInfo:{}, reportSigner:{name:'',role:''}, reports:{utilizacao:[],termo:[],transporte:[],semanal:[],conferencia:[]}, reportDrafts:{utilizacao:null,termo:null,transporte:null,semanal:null,conferencia:null}, reportUiType:'utilizacao', transporteCounter:0, camaras:{lista:[],leituras:[],notas:{}}, agenda: agNovoDado(), capacitacao: cpNovoDado(), tabOrder:(state && state.tabOrder) || [], tabsHidden:(state && state.tabsHidden) || [], settings:(state && state.settings) || {backupScriptUrl:'',backupScriptToken:''} };
+      state = { sectionsConfig: keepSections, sections: Object.fromEntries(keepSections.map(s => [s.id, Object.fromEntries(s.columns.map(c => [c.id, []]))])), meta:{}, retiradas:[], projetos:[], unitInfo:{}, reportSigner:{name:'',role:''}, reports:{utilizacao:[],termo:[],transporte:[],semanal:[],conferencia:[],tmevento:[]}, reportDrafts:{utilizacao:null,termo:null,transporte:null,semanal:null,conferencia:null,tmevento:null}, reportUiType:'utilizacao', transporteCounter:0, camaras:{lista:[],leituras:[],notas:{}}, agenda: agNovoDado(), capacitacao: cpNovoDado(), tabOrder:(state && state.tabOrder) || [], tabsHidden:(state && state.tabsHidden) || [], settings:(state && state.settings) || {backupScriptUrl:'',backupScriptToken:''} };
       rebuildSectionsRuntime();
       saveData(true);
       renderTabs(); renderMain();

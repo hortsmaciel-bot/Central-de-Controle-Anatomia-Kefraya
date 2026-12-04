@@ -310,6 +310,10 @@ Se o botão "Backup no Drive" já funciona, o endereço e o código de acesso j�
 
 - **Tarefas do To Do's com horário e cor própria:** na aba To Do's, assim que a tarefa tem **prazo**, aparecem os campos de **hora de início e término** (opcionais) e uma **caixinha de cor** (o ↺ volta à cor da categoria do projeto). Com horário, a tarefa vai para a grade da semana no horário certo, em vez de ficar na faixa "dia todo". Também dá para ajustar tudo clicando na tarefa **direto no calendário** (botão "Salvar horário e cor").
 
+## ⏱️ Relatórios → Tempos e Movimentos do Evento (novo)
+
+Informativo operacional de **1 página** para a gestão geral do prédio. Você preenche: unidade, para quem é, evento, empresa, data(s), local/salas, participantes, **responsável da empresa** (e contato), responsável ITC, o **cronograma** (etapa por etapa, com horário, local e responsável) e o **apoio necessário do prédio/equipe** (abertura, montagem, limpeza, segurança, carga e descarga… com atalhos de um clique e horário de cada um), mais observações importantes. O PDF mostra sozinho a **janela de uso do prédio** (do primeiro ao último horário, incluindo montagem e limpeza). Se houver muitas linhas, a letra diminui automaticamente para continuar em 1 página. Fica um histórico para recarregar/baixar de novo. (Este é um relatório novo; o antigo "Tempos e Movimentos" de outro setor continua removido.)
+
 ## 🎓 Capacitação e Desenvolvimento (nova aba)
 
 Para planejar a formação do seu time de técnicos. Para cada técnico: **nome**, **unidade**, **desde quando está na unidade** (o app calcula o "há 2 anos e 3 meses") e a lista de **skills** que você vai treinar com ele. Cada skill tem uma **caixinha "já treinei"** e o **dia** em que o treinamento aconteceu (marcar a caixinha preenche com a data de hoje; dá para trocar), mais uma observação opcional. Há barra de progresso por técnico, filtro por unidade, busca por nome e o botão **"+ Skill para vários técnicos"** para criar a mesma skill em quem você escolher. Os dados ficam no quadro compartilhado, como o resto.

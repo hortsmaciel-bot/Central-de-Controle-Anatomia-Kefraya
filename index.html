@@ -6779,8 +6779,35 @@ function tmJanela(rep){
   horas.sort();
   return horas[0] === horas[horas.length - 1] ? horas[0] : `${horas[0]} às ${horas[horas.length - 1]}`;
 }
-function tmOrdenar(lista){
-  lista.sort((a, b) => ((a.dia || '9999') + (a.ini || '99:99')).localeCompare((b.dia || '9999') + (b.ini || '99:99')));
+/* "8:00", "08:00", "8h30", "8.30" → minutos do dia; sem horário → null */
+function tmMin(t){
+  const m = /^\s*(\d{1,2})\s*(?:[:hH.]\s*(\d{1,2}))?/.exec(String(t || ''));
+  if(!m) return null;
+  return (+m[1]) * 60 + (m[2] ? +m[2] : 0);
+}
+/* Dia de cada linha: o que foi escolhido; se ficou em branco, herda o da linha de cima (na ordem em que foi digitada);
+   se for a primeira, usa a data inicial do evento (ou o menor dia escolhido).
+   Depois ordena por dia e horário. Linha sem horário continua logo depois da linha de cima.
+   Devolve [{ r, dia }] sem alterar a lista original. */
+function tmPreparar(lista, dataIni, diasDoEvento){
+  const escolhidos = [...(diasDoEvento || []), ...lista.map(r => r.dia)].filter(Boolean).sort();
+  const base = dataIni || escolhidos[0] || '';
+  let diaAnt = base;
+  const itens = lista.map((r, i) => {
+    const dia = r.dia || diaAnt || base; diaAnt = dia;
+    const m = tmMin(r.ini);
+    return { r, dia, min: m == null ? -1 : m, i };
+  });
+  // linha sem horário "gruda" na de cima do mesmo dia (herda o horário para ordenar)
+  let d0 = null, m0 = -1;
+  itens.forEach(it => { if(it.dia !== d0){ d0 = it.dia; m0 = -1; } if(tmMin(it.r.ini) == null) it.min = m0; else m0 = it.min; });
+  return itens.sort((a, b) => (a.dia < b.dia ? -1 : a.dia > b.dia ? 1 : 0) || (a.min - b.min) || (a.i - b.i));
+}
+function tmOrdenar(lista, dataIni){
+  const prep = tmPreparar(lista, dataIni);
+  if(lista.some(r => r.dia)) prep.forEach(x => { if(!x.r.dia) x.r.dia = x.dia; });   // fixa o dia herdado para a ordem não se perder
+  const ord = prep.map(x => x.r);
+  lista.splice(0, lista.length, ...ord);
 }
 function tmVazia(r, campos){ return campos.every(k => !(r[k] || '').trim()); }
 
@@ -6870,8 +6897,8 @@ function buildTmEventoSection(host){
   redesenha();
   $('tmvAddCrono').addEventListener('click', () => { draft.cronograma.push(freshTmCrono()); saveData(true); redesenha(); });
   $('tmvAddApoio').addEventListener('click', () => { draft.apoio.push(freshTmApoio('')); saveData(true); redesenha(); });
-  $('tmvOrdCrono').addEventListener('click', () => { tmOrdenar(draft.cronograma); saveData(true); redesenha(); });
-  $('tmvOrdApoio').addEventListener('click', () => { tmOrdenar(draft.apoio); saveData(true); redesenha(); });
+  $('tmvOrdCrono').addEventListener('click', () => { tmOrdenar(draft.cronograma, draft.dataIni); saveData(true); redesenha(); });
+  $('tmvOrdApoio').addEventListener('click', () => { tmOrdenar(draft.apoio, draft.dataIni); saveData(true); redesenha(); });
   host.querySelectorAll('[data-tmpreset]').forEach(b => b.addEventListener('click', () => {
     draft.apoio.push(freshTmApoio(TM_APOIO_PRESETS[Number(b.dataset.tmpreset)])); saveData(true); redesenha();
   }));
@@ -7936,9 +7963,9 @@ function buildTmEventoPages(report, k){
   const fs = 8.4 * k, lh = 10.4 * k, pad = 6 * k;
   const cron0 = (report.cronograma || []).filter(r => !tmVazia(r, ['ini','fim','atividade','local','resp']));
   const apoio0 = (report.apoio || []).filter(r => !tmVazia(r, ['ini','fim','apoio','local','obs']));
-  const temDia = [...cron0, ...apoio0].some(r => r.dia);
-  const cron = (temDia ? cron0.slice().sort((a, b) => ((a.dia || '9999') + (a.ini || '99:99')).localeCompare((b.dia || '9999') + (b.ini || '99:99'))) : cron0);
-  const apoio = (temDia ? apoio0.slice().sort((a, b) => ((a.dia || '9999') + (a.ini || '99:99')).localeCompare((b.dia || '9999') + (b.ini || '99:99'))) : apoio0);
+  const diasEv = [...cron0, ...apoio0].map(r => r.dia).filter(Boolean);
+  const cron = tmPreparar(cron0, report.dataIni, diasEv).map(x => ({ ...x.r, _dia: x.dia }));
+  const apoio = tmPreparar(apoio0, report.dataIni, diasEv).map(x => ({ ...x.r, _dia: x.dia }));
   
   const pages = [];
   let ctx = makePdfCtx(pageW, pageH); pages.push(ctx);
@@ -7982,10 +8009,9 @@ function buildTmEventoPages(report, k){
 
   // tabelas
   // dias distintos → com 2 ou mais, cada mudança de dia ganha uma faixa de separação
-  const diasSet = new Set([...cron, ...apoio].map(r => r.dia).filter(Boolean));
-  const porDia = diasSet.size >= 2;
-  const comDia = (lista) => { let atual = ''; return lista.map(r => { atual = r.dia || atual || (porDia ? (report.dataIni || '') : ''); return { ...r, _dia: atual }; }); };
-  const horaTxt = (r) => r.ini ? (r.fim ? `${r.ini} – ${r.fim}` : r.ini) : (r.fim ? `até ${r.fim}` : '—');
+  const porDia = new Set([...cron, ...apoio].map(r => r._dia).filter(Boolean)).size >= 2;
+  const hh2 = (t) => { const m = tmMin(t); return m == null ? String(t || '') : String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); };
+  const horaTxt = (r) => r.ini ? (r.fim ? `${hh2(r.ini)} – ${hh2(r.fim)}` : hh2(r.ini)) : (r.fim ? `até ${hh2(r.fim)}` : '—');
   const hW = 80;
   function tabela(titulo, cols, linhas, mapa){
     const todas = [{ key:'_h', label:'HORÁRIO', w:hW }, ...cols];
@@ -8028,11 +8054,11 @@ function buildTmEventoPages(report, k){
       y += rh; n++;
     });
   }
-  if(cron.length) tabela('CRONOGRAMA DO EVENTO', [{ key:'a', label:'ATIVIDADE / MOVIMENTAÇÃO', w:0 }, { key:'l', label:'LOCAL', w:100 }, { key:'r', label:'RESPONSÁVEL', w:96 }], comDia(cron), r => [horaTxt(r), r.atividade || '', r.local || '', r.resp || '']);
+  if(cron.length) tabela('CRONOGRAMA DO EVENTO', [{ key:'a', label:'ATIVIDADE / MOVIMENTAÇÃO', w:0 }, { key:'l', label:'LOCAL', w:100 }, { key:'r', label:'RESPONSÁVEL', w:96 }], cron, r => [horaTxt(r), r.atividade || '', r.local || '', r.resp || '']);
   else { ensure(30); ctx.text(marginX, y, 'CRONOGRAMA DO EVENTO', {bold:true, size:9.2, color:INK}); y += 14; ctx.text(marginX, y, 'Nenhuma etapa informada.', {size:8.5, color:INKSOFT}); y += 14; }
   y += 12 * k;
   if(apoio.length){
-    tabela('APOIO NECESSÁRIO DO PRÉDIO / EQUIPE', [{ key:'a', label:'APOIO NECESSÁRIO', w:0 }, { key:'l', label:'LOCAL', w:100 }, { key:'o', label:'OBSERVAÇÃO', w:96 }], comDia(apoio), r => [horaTxt(r), r.apoio || '', r.local || '', r.obs || '']);
+    tabela('APOIO NECESSÁRIO DO PRÉDIO / EQUIPE', [{ key:'a', label:'APOIO NECESSÁRIO', w:0 }, { key:'l', label:'LOCAL', w:100 }, { key:'o', label:'OBSERVAÇÃO', w:96 }], apoio, r => [horaTxt(r), r.apoio || '', r.local || '', r.obs || '']);
     y += 12 * k;
   }
   // observações

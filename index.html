@@ -7929,15 +7929,17 @@ function buildTmEventoPages(report, k){
   const pageW = 595.28, pageH = 841.89, marginX = 36;
   const contentW = pageW - marginX*2;
   const RUST=[168,118,62], TEAL=[20,48,45], TINT=[245,247,246], BORDER=[223,230,226],
-        INK=[22,33,28], INKSOFT=[84,101,93], FAINT=[140,150,145], WHITE=[255,255,255], AMBER=[253,243,224];
+        INK=[22,33,28], INKSOFT=[84,101,93], FAINT=[140,150,145], WHITE=[255,255,255], AMBER=[253,243,224], DAYBAND=[56,92,86];
   const unitLabel = UNIT_REPORT_LABELS[report.unidade] || 'GRUPO KEFRAYA';
   const unitInfo = (state.unitInfo && state.unitInfo[report.unidade]) || {};
   const bottomLimit = pageH - 52;
   const fs = 8.4 * k, lh = 10.4 * k, pad = 6 * k;
-  const cron = (report.cronograma || []).filter(r => !tmVazia(r, ['ini','fim','atividade','local','resp']));
-  const apoio = (report.apoio || []).filter(r => !tmVazia(r, ['ini','fim','apoio','local','obs']));
-  const multiDia = new Set([...cron, ...apoio].map(r => r.dia).filter(Boolean)).size > 0;
-
+  const cron0 = (report.cronograma || []).filter(r => !tmVazia(r, ['ini','fim','atividade','local','resp']));
+  const apoio0 = (report.apoio || []).filter(r => !tmVazia(r, ['ini','fim','apoio','local','obs']));
+  const temDia = [...cron0, ...apoio0].some(r => r.dia);
+  const cron = (temDia ? cron0.slice().sort((a, b) => ((a.dia || '9999') + (a.ini || '99:99')).localeCompare((b.dia || '9999') + (b.ini || '99:99'))) : cron0);
+  const apoio = (temDia ? apoio0.slice().sort((a, b) => ((a.dia || '9999') + (a.ini || '99:99')).localeCompare((b.dia || '9999') + (b.ini || '99:99'))) : apoio0);
+  
   const pages = [];
   let ctx = makePdfCtx(pageW, pageH); pages.push(ctx);
   let y = 34;
@@ -7979,45 +7981,65 @@ function buildTmEventoPages(report, k){
   y = boxTop + boxH + 16 * k;
 
   // tabelas
-  const horaTxt = (r) => { const h = r.ini ? (r.fim ? `${r.ini} – ${r.fim}` : r.ini) : (r.fim ? `até ${r.fim}` : '—'); return (multiDia && r.dia ? semanalShortDate(r.dia) + '\n' : '') + h; };
-  const hW = multiDia ? 84 : 80;
+  // dias distintos → com 2 ou mais, cada mudança de dia ganha uma faixa de separação
+  const diasSet = new Set([...cron, ...apoio].map(r => r.dia).filter(Boolean));
+  const porDia = diasSet.size >= 2;
+  const comDia = (lista) => { let atual = ''; return lista.map(r => { atual = r.dia || atual || (porDia ? (report.dataIni || '') : ''); return { ...r, _dia: atual }; }); };
+  const horaTxt = (r) => r.ini ? (r.fim ? `${r.ini} – ${r.fim}` : r.ini) : (r.fim ? `até ${r.fim}` : '—');
+  const hW = 80;
   function tabela(titulo, cols, linhas, mapa){
-    ensure(40);
+    const todas = [{ key:'_h', label:'HORÁRIO', w:hW }, ...cols];
+    todas[1] = { ...todas[1], w: contentW - hW - cols.slice(1).reduce((a, c) => a + c.w, 0) };
+    const hh = 8.5 * k + 9, bandH = 15 * k + 6, minRow = 15 * k + 4;
+    y += 8; ensure(30 + hh + minRow);
     ctx.text(marginX, y, titulo, {bold:true, size:9.2, color:INK}); y += 8;
-    const restante = contentW - hW - cols.reduce((a, c) => a + c.w, 0);
-    const todas = [{ key:'_h', label:'HORÁRIO', w:hW }, ...cols.map((c, i) => i === 0 ? { ...c, w: c.w + restante } : c)];
     const cabec = () => {
-      const hh = 8.5 * k + 9; ctx.setFill(...TEAL); ctx.fillRect(marginX, y, contentW, hh);
+      ctx.setFill(...TEAL); ctx.fillRect(marginX, y, contentW, hh);
       let x = marginX; todas.forEach(c => { ctx.text(x + 5, y + hh / 2 + 2.6, c.label, {bold:true, size:6.9 * k + .3, color:WHITE}); x += c.w; }); y += hh;
     };
     cabec();
-    linhas.forEach((r, i) => {
+    let diaAtual = null, n = 0;
+    const faixa = (dia, cont) => {
+      ctx.setFill(...DAYBAND); ctx.fillRect(marginX, y, contentW, bandH);
+      ctx.setFill(...RUST); ctx.fillRect(marginX, y, 4, bandH);
+      const rot = (dia ? `${semanalWeekday(dia).toUpperCase()}  ·  ${fmtDate(dia)}` : 'DIA NÃO INFORMADO') + (cont ? '  (continuação)' : '');
+      ctx.text(marginX + 11, y + bandH / 2 + 3, rot, {bold:true, size:8.2 * k + .4, color:WHITE});
+      y += bandH;
+    };
+    linhas.forEach((r) => {
+      if(porDia && r._dia !== diaAtual){
+        diaAtual = r._dia; n = 0;
+        if(y + bandH + minRow > bottomLimit){ newPage(); cabec(); }
+        faixa(diaAtual, false);
+      }
       const vals = mapa(r);
-      const wr = todas.map((c, ci) => String(vals[ci] == null ? '' : vals[ci]).split('\n').flatMap(part => pdfWrapText(part, c.w - 9, fs, ci === 0 ? { bold:true } : undefined)));
-      const rh = Math.max(15 * k + 4, Math.max(...wr.map(a => a.length)) * lh + pad);
-      if(y + rh > bottomLimit){ newPage(); cabec(); }
+      const wr = todas.map((c, ci) => String(vals[ci] == null ? '' : vals[ci]).split('\n').flatMap(part => pdfWrapText(part, c.w - 10, fs, ci === 0 ? { bold:true } : undefined)));
+      const rh = Math.max(minRow, Math.max(...wr.map(a => a.length)) * lh + pad);
+      if(y + rh > bottomLimit){ newPage(); cabec(); if(porDia) faixa(diaAtual, true); }
       const cc = tmCor(r.cor);
       if(cc){ ctx.setFill(...hexRgbTm(cc.hex)); ctx.fillRect(marginX, y, contentW, rh); }
-      else if(i % 2) { ctx.setFill(...TINT); ctx.fillRect(marginX, y, contentW, rh); }
+      else if(n % 2) { ctx.setFill(...TINT); ctx.fillRect(marginX, y, contentW, rh); }
       ctx.setStroke(...BORDER); ctx.setLineWidth(.5); ctx.strokeRect(marginX, y, contentW, rh);
-      if(cc){ ctx.setFill(...hexRgbTm(cc.forte)); ctx.fillRect(marginX, y, 4, rh); }
       let x = marginX;
-      wr.forEach((lines, ci) => { lines.forEach((ln, li) => ctx.text(x + (ci === 0 ? 9 : 5), y + 3 + lh * (li + 1) - 2.5, ln, {size:fs, bold: ci === 0, color: ci === 0 ? TEAL : INK})); x += todas[ci].w; });
-      y += rh;
+      todas.forEach((c, ci) => { if(ci > 0) ctx.line(x, y, x, y + rh); x += c.w; });
+      if(cc){ ctx.setFill(...hexRgbTm(cc.forte)); ctx.fillRect(marginX, y, 4, rh); }
+      x = marginX;
+      wr.forEach((lines, ci) => { lines.forEach((ln, li) => ctx.text(x + (ci === 0 ? 9 : 6), y + 3 + lh * (li + 1) - 2.5, ln, {size:fs, bold: ci === 0, color: ci === 0 ? TEAL : INK})); x += todas[ci].w; });
+      y += rh; n++;
     });
   }
-  if(cron.length) tabela('CRONOGRAMA DO EVENTO', [{ key:'a', label:'ATIVIDADE / MOVIMENTAÇÃO', w:0 }, { key:'l', label:'LOCAL', w:100 }, { key:'r', label:'RESPONSÁVEL', w:96 }], cron, r => [horaTxt(r), r.atividade || '', r.local || '', r.resp || '']);
+  if(cron.length) tabela('CRONOGRAMA DO EVENTO', [{ key:'a', label:'ATIVIDADE / MOVIMENTAÇÃO', w:0 }, { key:'l', label:'LOCAL', w:100 }, { key:'r', label:'RESPONSÁVEL', w:96 }], comDia(cron), r => [horaTxt(r), r.atividade || '', r.local || '', r.resp || '']);
   else { ensure(30); ctx.text(marginX, y, 'CRONOGRAMA DO EVENTO', {bold:true, size:9.2, color:INK}); y += 14; ctx.text(marginX, y, 'Nenhuma etapa informada.', {size:8.5, color:INKSOFT}); y += 14; }
   y += 12 * k;
   if(apoio.length){
-    tabela('APOIO NECESSÁRIO DO PRÉDIO / EQUIPE', [{ key:'a', label:'APOIO NECESSÁRIO', w:0 }, { key:'l', label:'LOCAL', w:100 }, { key:'o', label:'OBSERVAÇÃO', w:96 }], apoio, r => [horaTxt(r), r.apoio || '', r.local || '', r.obs || '']);
+    tabela('APOIO NECESSÁRIO DO PRÉDIO / EQUIPE', [{ key:'a', label:'APOIO NECESSÁRIO', w:0 }, { key:'l', label:'LOCAL', w:100 }, { key:'o', label:'OBSERVAÇÃO', w:96 }], comDia(apoio), r => [horaTxt(r), r.apoio || '', r.local || '', r.obs || '']);
     y += 12 * k;
   }
   // observações
   const obsLines = (report.observacoes || '').trim() ? pdfWrapText(report.observacoes.trim(), contentW - 26, 9 * k + .3) : [];
   if(obsLines.length){
     const oh = obsLines.length * 12 * k + 14;
-    ensure(oh + 24);
+    y += 8; ensure(oh + 24);
     ctx.text(marginX, y, 'OBSERVAÇÕES IMPORTANTES', {bold:true, size:9.2, color:INK}); y += 8;
     ctx.setFill(...AMBER); ctx.fillRect(marginX, y, contentW, oh); ctx.setFill(...RUST); ctx.fillRect(marginX, y, 4, oh);
     obsLines.forEach((ln, li) => ctx.text(marginX + 13, y + 13 + li * 12 * k, ln, {size:9 * k + .3, color:INK}));
@@ -8036,7 +8058,8 @@ function buildTmEventoPages(report, k){
 }
 function generateTmEventoPdfBlob(report){
   let res = null;
-  for(const k of [1, .93, .86, .8, .74, .68]){ res = buildTmEventoPages(report, k); if(res.pages.length === 1) break; }
+  for(const k of [1, .93, .87, .82]){ res = buildTmEventoPages(report, k); if(res.pages.length === 1) break; }
+  if(res.pages.length > 1) res = buildTmEventoPages(report, .95);   // muito conteúdo: segue em mais páginas, com letra legível e cabeçalho repetido
   const pdfString = assemblePdf(res.pages.map(p => p.ops), res.pageW, res.pageH, res.pages.map(p => Array.from(p.usedImages)));
   return pdfStringToBlob(pdfString);
 }

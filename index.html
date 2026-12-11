@@ -2690,7 +2690,7 @@ function wireSectionsListEvents(){
 
 /* ordem e visibilidade de TODAS as abas do menu (state.tabOrder / state.tabsHidden) */
 function todasAsAbasPadrao(){
-  return [{ id:'dashboard', label:'Visão geral', icon:'▣' }, ...SECTIONS, CAMARAS_TAB, EVENTOS_TAB, AGENDA_TAB, CAPAC_TAB, RELATORIOS_TAB];
+  return [{ id:'dashboard', label:'Visão geral', icon:'▣' }, ...SECTIONS, CAMARAS_TAB, EVENTOS_TAB, CAPAC_TAB, RELATORIOS_TAB];
 }
 function todasAsAbas(){
   const base = todasAsAbasPadrao(), porId = new Map(base.map(t => [t.id, t]));
@@ -2864,7 +2864,6 @@ function switchSection(id){
   searchTerm = '';
   renderTabs();
   renderMain();
-  if(id === 'agenda' || id === 'dashboard') agAutoSync();
 }
 
 /* ---------- Main render dispatcher ---------- */
@@ -2921,7 +2920,6 @@ function buildDashboard(){
       <p>Panorama de todas as unidades e operações do setor de Anatomia. Selecione um cartão ou uma aba para ver os detalhes.</p>
     </div>
     ${camBannerHtml()}
-    ${agDashHtml()}
     ${tipDismissed ? '' : `
     <div class="tip-banner" id="tipBanner">
       <span>💡</span>
@@ -2961,7 +2959,6 @@ function buildDashboard(){
   const camBn = wrap.querySelector('#camBanner');
   if(camBn){ camBn.addEventListener('click', () => switchSection('camaras')); camBn.addEventListener('keydown', (e) => { if(e.key === 'Enter' || e.key === ' ') switchSection('camaras'); }); }
 
-  agDashBind(wrap);
 
   const dl = wrap.querySelector('#deadlineList');
   if(deadlines.length === 0){
@@ -3791,8 +3788,8 @@ function todoTaskHtml(t, p){
       <textarea class="td-task-text" rows="1" data-act="ttext" maxlength="600" placeholder="O que precisa ser feito…">${escapeHtml(t.texto)}</textarea>
       <button type="button" class="td-prio-pill" data-act="tprio" style="--c:${pr.color}" title="Clique para mudar a prioridade">${pr.label}</button>
       <input type="date" class="td-date ${venc ? 'overdue' : ''}" data-act="tdate" value="${escapeHtml(t.prazo || '')}" title="Prazo da tarefa">
-      ${t.prazo ? `<span class="td-hora" title="Horário na Agenda (opcional)"><input type="time" class="td-date td-time" data-act="thora" value="${escapeHtml(t.hora || '')}" aria-label="Hora de início"><span class="td-ate">até</span><input type="time" class="td-date td-time" data-act="thorafim" value="${escapeHtml(t.horaFim || '')}" ${t.hora ? '' : 'disabled'} aria-label="Hora de término"></span>` : ''}
-      <span class="td-corwrap"><input type="color" class="td-cor" data-act="tcor" value="${escapeHtml(t.cor || corPad)}" title="Cor desta tarefa na Agenda">${t.cor ? `<button type="button" class="td-corx" data-act="tcorx" title="Voltar à cor da categoria" aria-label="Voltar à cor padrão">↺</button>` : ''}</span>
+      ${t.prazo ? `<span class="td-hora" title="Horário (opcional)"><input type="time" class="td-date td-time" data-act="thora" value="${escapeHtml(t.hora || '')}" aria-label="Hora de início"><span class="td-ate">até</span><input type="time" class="td-date td-time" data-act="thorafim" value="${escapeHtml(t.horaFim || '')}" ${t.hora ? '' : 'disabled'} aria-label="Hora de término"></span>` : ''}
+      <span class="td-corwrap"><input type="color" class="td-cor" data-act="tcor" value="${escapeHtml(t.cor || corPad)}" title="Cor desta tarefa">${t.cor ? `<button type="button" class="td-corx" data-act="tcorx" title="Voltar à cor da categoria" aria-label="Voltar à cor padrão">↺</button>` : ''}</span>
       <span class="td-mini">
         <button type="button" data-act="tup" title="Subir" aria-label="Subir tarefa">▲</button>
         <button type="button" data-act="tdown" title="Descer" aria-label="Descer tarefa">▼</button>
@@ -3820,7 +3817,7 @@ function todoProjectHtml(p, prefs){
       <select class="td-prio-sel" data-act="pprio" style="--c:${pr.color}" title="Prioridade do projeto">
         ${TODO_PRIORIDADES.map(x => `<option value="${x.key}" ${p.prioridade === x.key ? 'selected' : ''}>Prioridade ${x.label.toLowerCase()}</option>`).join('')}
       </select>
-      <select class="td-cat-sel" data-act="pcat" style="--cc:${agCat(p.catId) ? agCat(p.catId).cor : 'var(--border)'}" title="Categoria (cor) deste projeto na Agenda">${agOpcoesCat(p.catId, 'Sem categoria')}</select>
+      <select class="td-cat-sel" data-act="pcat" style="--cc:${agCat(p.catId) ? agCat(p.catId).cor : 'var(--border)'}" title="Categoria (cor) deste projeto">${agOpcoesCat(p.catId, 'Sem categoria')}</select>
       <label class="td-prazo-lbl ${venc ? 'overdue' : ''}" title="Prazo do projeto">Prazo
         <input type="date" class="td-date ${venc ? 'overdue' : ''}" data-act="pdate" value="${escapeHtml(p.prazo || '')}">
       </label>
@@ -3878,7 +3875,7 @@ function todoRender(wrap, focusSel){
     <div class="board-head">
       <div class="board-head-left">
         <h2><span class="badge-swatch"></span>✅ To Do's</h2>
-        <p>Seus projetos, cada um com sua lista de tarefas. Marque o que já fez, defina a prioridade e o prazo, e reordene como preferir. Tudo que tiver prazo aparece sozinho na aba 📅 Agenda — e a cor do projeto vem da categoria escolhida.</p>
+        <p>Seus projetos, cada um com sua lista de tarefas. Marque o que já fez, defina a prioridade e o prazo, e reordene como preferir.</p>
       </div>
     </div>
 
@@ -4631,8 +4628,8 @@ function openDriveSetup(thenBackup){
     ov = document.createElement('div');
     ov.className = 'overlay'; ov.id = 'driveSetupOverlay';
     ov.innerHTML = `<div class="confirm-modal drive-setup" role="dialog" aria-modal="true" aria-labelledby="driveSetupTitle">
-      <h3 id="driveSetupTitle" style="margin:0 0 8px;">☁ Conexão com o Google (Backup e Agenda)</h3>
-      <p class="drive-help">O backup do Drive e a leitura do seu <strong>Google Agenda</strong> são feitos pelo <strong>script do Google</strong> (arquivo <code>backup-kefraya.gs</code>) que você já instalou. Para o botão do app acioná-lo, publique o script como <strong>App da Web</strong> e cole os dois dados abaixo.</p>
+      <h3 id="driveSetupTitle" style="margin:0 0 8px;">☁ Conexão com o Google (Backup)</h3>
+      <p class="drive-help">O backup do Drive é feito pelo <strong>script do Google</strong> (arquivo <code>backup-kefraya.gs</code>) que você já instalou. Para o botão do app acioná-lo, publique o script como <strong>App da Web</strong> e cole os dois dados abaixo.</p>
       <ol class="drive-steps">
         <li>No Apps Script, rode a função <strong>configurarAcessoApp</strong> e copie o <strong>código de acesso</strong> que aparece no registro de execução.</li>
         <li>Clique em <strong>Implantar → Nova implantação</strong>, tipo <strong>App da Web</strong>; <em>Executar como: Eu</em> e <em>Quem tem acesso: Qualquer pessoa</em>. Copie o endereço que termina em <code>/exec</code>.</li>
@@ -9726,8 +9723,6 @@ async function init(){
   rebuildSectionsRuntime();
   renderTabs();
   renderMain();
-  agAutoSync();
-  setInterval(agAgendaMinuto, 60000);
 
   document.getElementById('themeToggle').addEventListener('click', toggleTheme);
 

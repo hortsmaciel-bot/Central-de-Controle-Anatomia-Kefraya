@@ -1763,6 +1763,48 @@
     .esc-wdica{ flex-basis:100%; }
     .esc-fl-livre{ font-size:9px; margin-top:12px; }
   }
+
+  /* ===== Ensalamento Mensal ===== */
+  .ens-chips{ display:flex; flex-wrap:wrap; gap:7px; }
+  .ens-chip{ display:inline-flex; align-items:center; gap:6px; padding:6px 11px; border-radius:999px; border:1px solid var(--border); background:var(--surface-2); font:inherit; font-size:12.5px; font-weight:600; color:var(--ink-soft); }
+  .ens-chip button{ border:none; background:none; cursor:pointer; font-size:15px; line-height:1; color:var(--ink-faint); padding:0 0 1px; }
+  .ens-chip button:hover{ color:var(--red); }
+  .ens-sel .ens-chip{ cursor:pointer; }
+  .ens-sel .ens-chip.on{ background:var(--ink); color:var(--surface); border-color:var(--ink); }
+  .ens-add{ display:flex; gap:8px; margin-top:10px; } .ens-add input{ flex:1 1 auto; min-width:0; }
+  .ens-cal{ border:1px solid var(--border); border-radius:14px; overflow:hidden; background:var(--surface); }
+  .ens-weekhead, .ens-week{ display:grid; grid-template-columns:repeat(7, minmax(0,1fr)); }
+  .ens-weekhead{ background:var(--side-bg, #0e1d18); color:#fff; }
+  .ens-week{ border-top:1px solid var(--border); }
+  .ens-cell{ position:relative; min-height:104px; padding:24px 4px 5px; border-right:1px solid var(--border-soft); cursor:pointer; display:flex; flex-direction:column; gap:3px; min-width:0; background:var(--surface); }
+  .ens-cell:last-child{ border-right:none; }
+  .ens-cell:hover{ background:var(--surface-2); }
+  .ens-fds{ background:var(--surface-2); }
+  .ens-vazia{ background:var(--surface-2); cursor:default; opacity:.55; }
+  .ens-cell.sel{ outline:3px solid var(--ink); outline-offset:-3px; z-index:1; }
+  .ens-n{ position:absolute; top:5px; left:8px; font-size:13px; font-weight:800; color:var(--ink-faint); }
+  .ens-tem .ens-n{ color:var(--ink); }
+  .ens-pill{ background:var(--bg); border-left:4px solid var(--fg); border-radius:6px; padding:3px 6px; font-size:11px; line-height:1.25; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; color:var(--ink); cursor:pointer; }
+  .ens-pill:hover{ filter:brightness(.95); }
+  .ens-pill b{ font-weight:800; }
+  .ens-mais{ font-size:10.5px; font-weight:700; color:var(--ink-soft); padding-left:4px; }
+  .ens-diabar{ margin-top:10px; display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; background:var(--surface-2); border:1px solid var(--border-soft); border-radius:12px; padding:9px 12px; font-size:13.5px; }
+  .ens-ev{ border:1px solid var(--border); border-left:6px solid var(--fg); border-radius:14px; background:var(--surface); margin-bottom:8px; overflow:hidden; }
+  .ens-ev.open{ box-shadow:var(--shadow-sm); }
+  .ens-ev-head{ display:flex; align-items:center; gap:12px; padding:10px 12px; }
+  .ens-sw{ width:14px; height:14px; border-radius:5px; background:var(--bg); border:1px solid rgba(0,0,0,.25); flex:0 0 auto; }
+  .ens-ev-sum{ flex:1 1 auto; min-width:0; display:flex; flex-direction:column; gap:2px; font-size:12.5px; color:var(--ink-soft); }
+  .ens-ev-sum strong{ font-size:14px; color:var(--ink); }
+  .ens-form{ padding:4px 14px 14px; border-top:1px dashed var(--border); display:flex; flex-direction:column; gap:8px; }
+  .ens-dur{ font-size:12.5px; color:var(--ink-soft); background:var(--surface-2); border-radius:10px; padding:7px 11px; }
+  @media (max-width:760px){
+    .ens-cell{ min-height:70px; padding:20px 2px 4px; gap:2px; }
+    .ens-n{ left:5px; top:3px; font-size:11.5px; }
+    .ens-pill{ font-size:9.5px; padding:2px 3px; border-left-width:3px; }
+    .ens-pill b{ display:none; }
+    .ens-mais{ font-size:9px; padding-left:2px; }
+    .ens-ev-head{ flex-wrap:wrap; }
+  }
 </style>
 </head>
 <body>
@@ -2090,7 +2132,7 @@ function mkCard(opts){
 
 /* ---------- Seed data (transcrito do quadro anterior, como ponto de partida) ---------- */
 function seedData(){
-  const data = { sectionsConfig: cloneDefaultSections(), sections: {}, meta: { seededAt: Date.now() }, retiradas: [], projetos: [], unitInfo: {}, reportSigner: { name:'', role:'' }, reports: { utilizacao: [], termo: [], transporte: [], semanal: [], conferencia: [], escala: [] }, reportDrafts: { utilizacao: null, termo: null, transporte: null, semanal: null, conferencia: null, escala: null }, reportUiType: 'utilizacao', transporteCounter: 0, camaras: { lista: [], leituras: [], notas: {} }, agenda: agNovoDado(), capacitacao: cpNovoDado(), tabOrder: [], tabsHidden: [], settings: { backupScriptUrl: '', backupScriptToken: '' } };
+  const data = { sectionsConfig: cloneDefaultSections(), sections: {}, meta: { seededAt: Date.now() }, retiradas: [], projetos: [], unitInfo: {}, reportSigner: { name:'', role:'' }, reports: { utilizacao: [], termo: [], transporte: [], semanal: [], conferencia: [], escala: [], ensal: [] }, reportDrafts: { utilizacao: null, termo: null, transporte: null, semanal: null, conferencia: null, escala: null, ensal: null }, reportUiType: 'utilizacao', transporteCounter: 0, camaras: { lista: [], leituras: [], notas: {} }, agenda: agNovoDado(), capacitacao: cpNovoDado(), tabOrder: [], tabsHidden: [], settings: { backupScriptUrl: '', backupScriptToken: '' } };
   for(const s of DEFAULT_SECTIONS){
     data.sections[s.id] = {};
     for(const c of s.columns) data.sections[s.id][c.id] = [];
@@ -2306,18 +2348,20 @@ function normalizeState(data){
   if(!Array.isArray(data.reports.semanal)) data.reports.semanal = [];
   if(!Array.isArray(data.reports.conferencia)) data.reports.conferencia = [];
   if(!Array.isArray(data.reports.escala)) data.reports.escala = [];
-  if(!data.reportDrafts || typeof data.reportDrafts !== 'object') data.reportDrafts = { utilizacao: null, termo: null, transporte: null, semanal: null, conferencia: null, escala: null };
+  if(!Array.isArray(data.reports.ensal)) data.reports.ensal = [];
+  if(!data.reportDrafts || typeof data.reportDrafts !== 'object') data.reportDrafts = { utilizacao: null, termo: null, transporte: null, semanal: null, conferencia: null, escala: null, ensal: null };
   delete data.reportDrafts.tempos;
   if(data.reportDrafts.transporte === undefined) data.reportDrafts.transporte = null;
   if(data.reportDrafts.semanal === undefined) data.reportDrafts.semanal = null;
   if(data.reportDrafts.conferencia === undefined) data.reportDrafts.conferencia = null;
   if(data.reportDrafts.escala === undefined) data.reportDrafts.escala = null;
+  if(data.reportDrafts.ensal === undefined) data.reportDrafts.ensal = null;
   // migrate the old single-draft shape (pre-Termo de Utilização) into the new per-type map
   if(data.reportDraft && typeof data.reportDraft === 'object' && !data.reportDrafts.utilizacao){
     data.reportDrafts.utilizacao = data.reportDraft;
   }
   delete data.reportDraft;
-  if(!['utilizacao','termo','transporte','semanal','conferencia','escala'].includes(data.reportUiType)) data.reportUiType = 'utilizacao';
+  if(!['utilizacao','termo','transporte','semanal','conferencia','escala','ensal'].includes(data.reportUiType)) data.reportUiType = 'utilizacao';
   if(typeof data.transporteCounter !== 'number' || data.transporteCounter < 0) data.transporteCounter = 0;
   // o contador nunca pode voltar pra trás de um código já emitido, mesmo que
   // algum registro tenha sido editado/importado manualmente.
@@ -2933,7 +2977,7 @@ function renderTabs(){
     else if(s.id === 'eventos') count = `<span class="tab-count">${(state.projetos||[]).reduce((n, p) => n + (p.tarefas||[]).filter(t => !t.feito).length, 0)}</span>`;
     else if(s.id === 'agenda'){ const c = agContagemTab(); count = c.atr ? `<span class="tab-count tab-alert" title="Itens atrasados">⚠ ${c.atr}</span>` : `<span class="tab-count" title="Pendentes hoje">${c.dia}</span>`; }
     else if(s.id === 'capacitacao') count = `<span class="tab-count" title="Técnicos cadastrados">${((state.capacitacao || {}).tecnicos || []).length}</span>`;
-    else if(s.id === 'relatorios') count = `<span class="tab-count">${(state.reports.utilizacao||[]).length + (state.reports.termo||[]).length + (state.reports.transporte||[]).length + (state.reports.semanal||[]).length + (state.reports.conferencia||[]).length + (state.reports.escala||[]).length}</span>`;
+    else if(s.id === 'relatorios') count = `<span class="tab-count">${(state.reports.utilizacao||[]).length + (state.reports.termo||[]).length + (state.reports.transporte||[]).length + (state.reports.semanal||[]).length + (state.reports.conferencia||[]).length + (state.reports.escala||[]).length + (state.reports.ensal||[]).length}</span>`;
     else if(s.id !== 'dashboard') count = `<span class="tab-count">${countActive(s.id)}</span>`;
     return `<button class="tab-btn ${currentSectionId===s.id?'active':''}" data-accent="${s.id}" data-nav="${s.id}">
       <span class="tab-dot"></span>${s.icon ? s.icon+' ' : ''}${escapeHtml(s.label)} ${count}
@@ -6006,6 +6050,7 @@ const REPORT_TYPES = [
   { id:'semanal', label:'Ações Semanais do Técnico', icon:'🗓️' },
   { id:'conferencia', label:'Conferência de Peças', icon:'🔎' },
   { id:'escala', label:'Escala Mensal (CLT 5×2)', icon:'📆' },
+  { id:'ensal', label:'Ensalamento Mensal', icon:'🏫' },
 ];
 
 function freshUtilizacaoDraft(preserve){
@@ -6233,6 +6278,7 @@ function buildRelatorios(){
   else if(state.reportUiType === 'semanal') buildSemanalSection(host);
   else if(state.reportUiType === 'conferencia') buildConferenciaSection(host);
   else if(state.reportUiType === 'escala') buildEscalaSection(host);
+  else if(state.reportUiType === 'ensal') buildEnsalamentoSection(host);
   else buildUtilizacaoSection(host);
 
   return wrap;
@@ -7581,7 +7627,7 @@ function buildEscalaSection(host){
           <label class="esc-custom" title="Outra cor"><input type="color" data-tipo="${t.key}" value="${draft.cores[t.key]}" aria-label="Outra cor para ${t.label}"><span>＋</span></label></span>
       </div>`).join('');
   }
-  function desenha(){
+  function desenha(semEditor){
     const c = escCalc(draft);
     $('escSaida').innerHTML = `Saída calculada: <strong>${escClock(c.entradaMin + c.horasDia + c.almocoMin)}</strong> — jornada de <strong>${escHM(c.horasDia)}</strong> + ${c.almocoMin} min de almoço (${escapeHtml(draft.almocoIni)} às ${escClock((escMin(draft.almocoIni) || 720) + c.almocoMin)}). Meta semanal: <strong>${escHM(c.metaSemanal)}</strong>.`;
     const cab = ESC_DOW_CURTO.map(n => `<div class="esc-dow">${n}</div>`).join('') + '<div class="esc-dow esc-dow-sem">Semana</div>';
@@ -7614,7 +7660,7 @@ function buildEscalaSection(host){
         <div class="esc-tile"><span>Meta do mês${t.metaManual ? ' (manual)' : ''}</span><strong>${escHM(t.minMeta)}</strong></div>
         <div class="esc-tile ${t.falta ? 'esc-tile-neg' : t.sobra ? 'esc-tile-pos' : 'esc-tile-ok'}"><span>${t.sobra && !t.falta ? 'Horas a mais' : 'Horas faltantes'}</span><strong>${escHM(t.sobra && !t.falta ? t.sobra : t.falta)}</strong></div>
       </div>`;
-    desenhaEditor(c);
+    if(semEditor === true) $('escEditor').firstElementChild && ($('escEditor').firstElementChild.style.cssText = `--bg:${(c.dias[selecionado]||{}).cor||'#fff'};--fg:${escRgbCss(escForte((c.dias[selecionado]||{}).cor||'#ffffff'))}`); else desenhaEditor(c);
   }
   function desenhaEditor(c){
     const box = $('escEditor');
@@ -7625,7 +7671,7 @@ function buildEscalaSection(host){
         <div class="esc-ed-head"><strong>${escapeHtml(ESC_DOW[o.dow])}, ${escCurto(o.iso)}</strong><button type="button" class="btn small ghost" id="escEdFechar">Fechar</button></div>
         <div class="esc-seg" role="group" aria-label="Tipo do dia">${ESC_TIPOS.map(t => `<button type="button" class="${o.t===t.key?'active':''}" data-tipo="${t.key}">${escapeHtml(t.label)}</button>`).join('')}<button type="button" class="${o.t==='livre'?'active':''}" data-tipo="livre">Livre (a definir)</button></div>
         <div class="field-row" style="margin-top:10px;">
-          ${o.t === 'trab' ? `<div class="field"><label>Entrada neste dia <span class="field-note">(vazio = ${escapeHtml(draft.entrada)})</span></label><input type="time" id="escEdIni" value="${escapeHtml(ov.ini || '')}"><span class="field-note">Saída: ${o.fim} · almoço ${o.almIni} às ${o.almFim}</span></div>` : ''}
+          ${o.t === 'trab' ? `<div class="field"><label>Entrada neste dia <span class="field-note">(vazio = ${escapeHtml(draft.entrada)})</span></label><input type="time" id="escEdIni" value="${escapeHtml(ov.ini || '')}"><span class="field-note esc-saida-dia">Saída: ${o.fim} · almoço ${o.almIni} às ${o.almFim}</span></div>` : ''}
           <div class="field"><label>Observação <span class="field-note">(opcional)</span></label><input type="text" id="escEdObs" maxlength="40" value="${escapeHtml(ov.obs || '')}" placeholder="Ex.: Banco de horas"></div>
         </div>
         ${o.t === 'livre' ? '' : `<div class="field"><label>Cor deste dia</label>
@@ -7641,13 +7687,16 @@ function buildEscalaSection(host){
     box.querySelector('#escEdPadrao').addEventListener('click', () => { delete draft.dias[selecionado]; salvar(); desenha(); });
     box.querySelectorAll('.esc-seg [data-tipo]').forEach(b => b.addEventListener('click', () => setDia(selecionado, { t: b.dataset.tipo })));
     const ini = box.querySelector('#escEdIni');
-    if(ini) ini.addEventListener('change', () => setDia(selecionado, { ini: ini.value }));
-    box.querySelector('#escEdObs').addEventListener('change', (e) => setDia(selecionado, { obs: e.target.value.trim() }));
+    if(ini) ini.addEventListener('change', () => { setDia(selecionado, { ini: ini.value }, true); atualizaSaidaEditor(escCalc(draft).dias[selecionado]); });
+    box.querySelector('#escEdObs').addEventListener('change', (e) => setDia(selecionado, { obs: e.target.value.trim() }, true));
     box.querySelectorAll('.esc-chip').forEach(b => b.addEventListener('click', () => setDia(selecionado, { cor: b.dataset.hex })));
     const cor = box.querySelector('#escEdCor');
     if(cor) cor.addEventListener('change', (e) => setDia(selecionado, { cor: e.target.value }));
   }
-  function setDia(iso, patch){
+  function atualizaSaidaEditor(o){
+    const el = $('escEditor').querySelector('.esc-saida-dia'); if(el && o && o.t === 'trab') el.textContent = `Saída: ${o.fim} · almoço ${o.almIni} às ${o.almFim}`;
+  }
+  function setDia(iso, patch, semEditor){
     const ov = Object.assign({}, draft.dias[iso] || {}, patch);
     if(ov.t === 'livre') ov.t = '';
     if(patch.t && patch.t !== 'trab') delete ov.ini;          // só dia de trabalho tem horário próprio
@@ -7656,7 +7705,7 @@ function buildEscalaSection(host){
     if(!ov.obs) delete ov.obs;
     if(!escHexOk(ov.cor)) delete ov.cor;
     draft.dias[iso] = ov;
-    salvar(); desenha();
+    salvar(); desenha(semEditor);
   }
 
   /* ----- eventos ----- */
@@ -8928,6 +8977,507 @@ async function exportEscalaPDF(report, opts){
   }
 }
 
+/* ---------- Ensalamento Mensal — agenda de eventos/cursos do ITC (espaços, responsáveis, duração) ---------- */
+const ENS_ESPACOS_PADRAO = ['Laboratório 1', 'Laboratório 2', 'Sala de aula 1', 'Sala de aula 2', 'Auditório', 'Sala de reunião'];
+const ENS_CORES = ESC_PALETA.filter(p => p.hex !== '#ffffff' && p.hex !== '#e4e7e5');
+const ensDiasEntre = (a, b) => Math.round((Date.parse(b + 'T00:00:00Z') - Date.parse(a + 'T00:00:00Z')) / 864e5);
+const ensIsoOk = (s) => /^\d{4}-\d{2}-\d{2}$/.test(s || '') && !isNaN(Date.parse(s + 'T00:00:00Z'));
+function freshEnsalDraft(preserve){
+  preserve = preserve || {};
+  return {
+    versao: 1,
+    unidade: preserve.unidade || 'jds',
+    para: preserve.para || '',
+    mes: escMesPadrao(),
+    espacos: (preserve.espacos && preserve.espacos.length ? preserve.espacos.slice() : ENS_ESPACOS_PADRAO.slice()),
+    eventos: [],
+    observacoes: '',
+    emitidoPor: preserve.emitidoPor || '',
+  };
+}
+function ensDur(ev){   // duração por dia, nº de dias e texto
+  const dias = ensIsoOk(ev.dataIni) ? (ensIsoOk(ev.dataFim) && ev.dataFim >= ev.dataIni ? ensDiasEntre(ev.dataIni, ev.dataFim) + 1 : 1) : 1;
+  const a = escMin(ev.horaIni), b = escMin(ev.horaFim);
+  const porDia = (a != null && b != null && b > a) ? b - a : 0;
+  let txt;
+  if(a != null && b != null && b > a) txt = dias > 1 ? `${ev.horaIni} – ${ev.horaFim} (${escHM(porDia)}/dia · ${dias} dias)` : `${ev.horaIni} – ${ev.horaFim} (${escHM(porDia)})`;
+  else if(a != null && !ev.horaFim) txt = `A partir de ${ev.horaIni}` + (dias > 1 ? ` · ${dias} dias` : '');
+  else txt = dias > 1 ? `${dias} dias · horário a definir` : 'Horário a definir';
+  return { dias, porDia, txt };
+}
+function ensDatas(ev){
+  if(!ensIsoOk(ev.dataIni)) return 'sem data';
+  return ensIsoOk(ev.dataFim) && ev.dataFim > ev.dataIni ? `${escCurto(ev.dataIni)} a ${escCurto(ev.dataFim)}` : escCurto(ev.dataIni);
+}
+function ensCalc(d){
+  const mes = escMesOk(d.mes) ? d.mes : escMesPadrao();
+  const [ano, mm] = mes.split('-').map(Number), n = escDiasNoMes(mes);
+  const prim = escIso(ano, mm, 1), ult = escIso(ano, mm, n);
+  const evs = (d.eventos || []).filter(e => ensIsoOk(e.dataIni) && e.dataIni <= ult && (ensIsoOk(e.dataFim) && e.dataFim >= e.dataIni ? e.dataFim : e.dataIni) >= prim);
+  const ordem = (a, b) => (a.dataIni + (a.horaIni || '99:99')).localeCompare(b.dataIni + (b.horaIni || '99:99')) || (a.nome || '').localeCompare(b.nome || '');
+  evs.sort(ordem);
+  const porDia = {}, semanas = []; let cur = null, horas = 0;
+  const espacos = {};
+  for(let i = 1; i <= n; i++){
+    const iso = escIso(ano, mm, i), dow = escDow(iso);
+    const doDia = evs.filter(e => e.dataIni <= iso && iso <= (ensIsoOk(e.dataFim) && e.dataFim >= e.dataIni ? e.dataFim : e.dataIni));
+    porDia[iso] = doDia;
+    if(!cur || dow === 0){ cur = { cel: Array(7).fill(null) }; semanas.push(cur); }
+    cur.cel[dow] = { iso, dia: i, dow, evs: doDia };
+    doDia.forEach(e => { horas += ensDur(e).porDia; (e.espacos || []).forEach(sp => { espacos[sp] = espacos[sp] || new Set(); espacos[sp].add(iso); }); });
+  }
+  const conflitos = [];
+  Object.keys(porDia).forEach(iso => {
+    const l = porDia[iso];
+    for(let i = 0; i < l.length; i++) for(let j = i + 1; j < l.length; j++){
+      const comum = (l[i].espacos || []).filter(x => (l[j].espacos || []).includes(x)); if(!comum.length) continue;
+      const a1 = escMin(l[i].horaIni), b1 = escMin(l[i].horaFim), a2 = escMin(l[j].horaIni), b2 = escMin(l[j].horaFim);
+      const conhecido = a1 != null && b1 != null && a2 != null && b2 != null;
+      if(!conhecido || (a1 < b2 && a2 < b1)) conflitos.push(`${escCurto(iso)} — ${comum.join(', ')}: “${l[i].nome || 'sem nome'}” e “${l[j].nome || 'sem nome'}”${conhecido ? ' se sobrepõem' : ' (horário a definir)'}.`);
+    }
+  });
+  return {
+    mes, ano, mm, n, eventos: evs, porDia, semanas, conflitos,
+    tot: { eventos: evs.length, diasComEvento: Object.values(porDia).filter(l => l.length).length, horas,
+      espacos: Object.keys(espacos).map(k => ({ nome: k, dias: espacos[k].size })).sort((a, b) => b.dias - a.dias || a.nome.localeCompare(b.nome)) },
+  };
+}
+function ensErros(d){
+  const out = [];
+  (d.eventos || []).forEach(e => {
+    const nome = (e.nome || '').trim() || 'Evento sem nome';
+    if(!(e.nome || '').trim()) out.push(`Há um evento sem nome (${ensDatas(e)}).`);
+    if(!ensIsoOk(e.dataIni)) out.push(`${nome}: falta a data.`);
+    if(ensIsoOk(e.dataFim) && ensIsoOk(e.dataIni) && e.dataFim < e.dataIni) out.push(`${nome}: a data final é anterior à inicial.`);
+    if(escMin(e.horaIni) != null && escMin(e.horaFim) != null && escMin(e.horaFim) <= escMin(e.horaIni)) out.push(`${nome}: o horário final precisa ser depois do inicial.`);
+  });
+  return out;
+}
+
+function buildEnsalamentoSection(host){
+  if(!state.reportDrafts.ensal) state.reportDrafts.ensal = freshEnsalDraft();
+  const draft = state.reportDrafts.ensal;
+  if(!escMesOk(draft.mes)) draft.mes = escMesPadrao();
+  if(!Array.isArray(draft.eventos)) draft.eventos = [];
+  if(!Array.isArray(draft.espacos) || !draft.espacos.length) draft.espacos = ENS_ESPACOS_PADRAO.slice();
+  const unitInfo = state.unitInfo[draft.unidade] || {};
+  const anoAtual = new Date().getFullYear(); const anos = [];
+  for(let a = anoAtual - 1; a <= anoAtual + 2; a++) anos.push(a);
+  if(!anos.includes(+draft.mes.slice(0, 4))) anos.push(+draft.mes.slice(0, 4));
+  anos.sort();
+  let diaSel = '', aberto = '';
+  host.innerHTML = `
+    <div class="rel-form panel">
+      <p class="field-help" style="margin:0 0 10px;">Agenda mensal dos <strong>eventos e cursos do ITC</strong>: marque os dias de cada evento e informe os <strong>espaços utilizados</strong>, a <strong>pessoa e a empresa responsáveis</strong> e a <strong>duração</strong>. O app avisa se dois eventos usarem o mesmo espaço ao mesmo tempo e gera o PDF (calendário + detalhamento).</p>
+      <div class="field-row">
+        <div class="field"><label>Unidade</label><select id="ensUnidade">${Object.keys(UNIT_REPORT_LABELS).map(id => `<option value="${id}" ${draft.unidade===id?'selected':''}>ITC ${escapeHtml(UNIT_REPORT_LABELS[id])}</option>`).join('')}</select></div>
+        <div class="field"><label>Endereço da unidade <span class="field-note">(rodapé do PDF)</span></label><input type="text" id="ensEndereco" value="${escapeHtml(unitInfo.address||'')}" placeholder="Rua, número — bairro — cidade/UF"></div>
+        <div class="field"><label>Telefone</label><input type="text" id="ensTelefone" value="${escapeHtml(unitInfo.phone||'')}" placeholder="+55 ..."></div>
+      </div>
+      <div class="field-row">
+        <div class="field"><label>Mês</label>
+          <div class="esc-mes">
+            <select id="ensMes">${ESC_MESES.map((m, i) => `<option value="${i+1}" ${+draft.mes.slice(5,7)===i+1?'selected':''}>${m}</option>`).join('')}</select>
+            <select id="ensAno">${anos.map(a => `<option value="${a}" ${+draft.mes.slice(0,4)===a?'selected':''}>${a}</option>`).join('')}</select>
+          </div>
+        </div>
+        <div class="field"><label>Para <span class="field-note">(quem recebe — opcional)</span></label><input type="text" id="ensPara" value="${escapeHtml(draft.para||'')}" placeholder="Ex.: Gestão do prédio / Diretoria"></div>
+        <div class="field"><label>Emitido por <span class="field-note">(opcional)</span></label><input type="text" id="ensEmitido" value="${escapeHtml(draft.emitidoPor||'')}" placeholder="Seu nome e cargo"></div>
+      </div>
+
+      <div class="subsection">
+        <h5><span>Espaços do ITC</span></h5>
+        <p class="field-help" style="margin:-2px 0 8px;">Lista usada para escolher onde cada evento acontece. Acrescente ou remova conforme os espaços da unidade.</p>
+        <div id="ensEspacos" class="ens-chips"></div>
+        <div class="ens-add"><input type="text" id="ensNovoEspaco" placeholder="Novo espaço (ex.: Sala de dissecção)"><button class="btn small" id="ensAddEspaco" type="button">＋ Adicionar</button></div>
+      </div>
+
+      <div class="subsection">
+        <h5><span>Calendário do mês</span></h5>
+        <div id="ensCal"></div>
+        <div id="ensDiaBar"></div>
+      </div>
+
+      <div class="subsection">
+        <h5><span>Eventos do mês</span></h5>
+        <div id="ensLista"></div>
+        <div class="sem-card-actions" style="margin-top:10px;"><button class="btn small primary" id="ensNovo" type="button">＋ Novo evento</button></div>
+      </div>
+
+      <div id="ensResumo"></div>
+
+      <div class="field">
+        <label>Observações <span class="field-note">(opcional — aparece no PDF)</span></label>
+        <textarea id="ensObs" rows="2" placeholder="Ex.: Datas sujeitas a confirmação das empresas.">${escapeHtml(draft.observacoes||'')}</textarea>
+      </div>
+      <div class="rel-form-actions">
+        <button class="btn ghost" id="ensClear" type="button">Limpar formulário</button>
+        <button class="btn primary" id="ensGenerate" type="button">⭳ Gerar PDF do ensalamento</button>
+      </div>
+    </div>
+    <div class="panel"><h3>🗂 Histórico de ensalamentos emitidos</h3><div id="ensHistory"></div></div>`;
+  const $ = (id) => host.querySelector('#' + id);
+  const salvar = () => saveData(true);
+  const novoId = () => uid();
+
+  function desenhaEspacos(){
+    $('ensEspacos').innerHTML = draft.espacos.map((e, i) => `<span class="ens-chip">${escapeHtml(e)}<button type="button" data-rmesp="${i}" aria-label="Remover ${escapeHtml(e)}">×</button></span>`).join('') || '<span class="empty-mini">Nenhum espaço cadastrado.</span>';
+  }
+  function desenhaCal(c){
+    const cab = ESC_DOW_CURTO.map(n => `<div class="esc-dow">${n}</div>`).join('');
+    const linhas = c.semanas.map(w => `<div class="ens-week">${w.cel.map(o => {
+      if(!o) return '<div class="ens-cell ens-vazia"></div>';
+      const pills = o.evs.slice(0, 3).map(e => `<div class="ens-pill" data-evid="${e.id}" style="--bg:${e.cor};--fg:${escRgbCss(escForte(e.cor))}" title="${escapeHtml((e.nome||'Sem nome') + (e.horaIni ? ' · ' + e.horaIni : ''))}">${e.horaIni ? `<b>${e.horaIni}</b> ` : ''}${escapeHtml(e.nome || 'Sem nome')}</div>`).join('');
+      const mais = o.evs.length > 3 ? `<div class="ens-mais">+${o.evs.length - 3} evento${o.evs.length - 3 === 1 ? '' : 's'}</div>` : '';
+      return `<div class="ens-cell ${o.dow===0||o.dow===6?'ens-fds':''} ${o.iso===diaSel?'sel':''} ${o.evs.length?'ens-tem':''}" data-iso="${o.iso}" role="button" tabindex="0" aria-label="${o.dia}, ${escapeHtml(ESC_DOW[o.dow])}: ${o.evs.length} evento(s)"><span class="ens-n">${o.dia}</span>${pills}${mais}</div>`;
+    }).join('')}</div>`).join('');
+    $('ensCal').innerHTML = `<div class="ens-cal"><div class="ens-weekhead">${cab}</div>${linhas}</div>`;
+  }
+  function desenhaDiaBar(c){
+    const box = $('ensDiaBar');
+    if(!diaSel){ box.innerHTML = '<div class="esc-dica">Toque num dia do calendário para adicionar um evento nele, ou toque num evento para editá-lo.</div>'; return; }
+    const l = c.porDia[diaSel] || [];
+    box.innerHTML = `<div class="ens-diabar"><div><strong>${escapeHtml(ESC_DOW[escDow(diaSel)])}, ${escCurto(diaSel)}</strong> — ${l.length ? l.length + ' evento' + (l.length === 1 ? '' : 's') : 'nenhum evento'}</div><button class="btn small primary" id="ensNovoDia" type="button">＋ Evento neste dia</button></div>`;
+    box.querySelector('#ensNovoDia').addEventListener('click', () => novoEvento(diaSel));
+  }
+  function resumoEvento(e){
+    const dur = ensDur(e);
+    return `<div class="ens-ev-sum"><strong>${escapeHtml(e.nome || 'Evento sem nome')}</strong>
+      <span>${escapeHtml(ensDatas(e))} · ${escapeHtml(dur.txt)}</span>
+      ${(e.espacos||[]).length ? `<span>📍 ${escapeHtml(e.espacos.join(', '))}</span>` : ''}
+      ${(e.responsavel || e.empresa) ? `<span>👤 ${escapeHtml([e.responsavel, e.empresa].filter(Boolean).join(' — '))}</span>` : ''}</div>`;
+  }
+  function cardEvento(e){
+    const dur = ensDur(e);
+    const aberta = aberto === e.id;
+    const resumo = resumoEvento(e);
+    let form = '';
+    if(aberta){
+      form = `<div class="ens-form">
+        <div class="field-row">
+          <div class="field" style="flex:2 1 260px;"><label>Evento / curso</label><input type="text" data-f="nome" value="${escapeHtml(e.nome||'')}" placeholder="Ex.: Curso de Artroscopia de Joelho"></div>
+        </div>
+        <div class="field-row">
+          <div class="field"><label>Data de início</label><input type="date" data-f="dataIni" value="${escapeHtml(e.dataIni||'')}"></div>
+          <div class="field"><label>Data final <span class="field-note">(se durar mais de 1 dia)</span></label><input type="date" data-f="dataFim" value="${escapeHtml(e.dataFim||'')}"></div>
+          <div class="field"><label>Horário de início</label><input type="time" data-f="horaIni" value="${escapeHtml(e.horaIni||'')}"></div>
+          <div class="field"><label>Horário final</label><input type="time" data-f="horaFim" value="${escapeHtml(e.horaFim||'')}"></div>
+        </div>
+        <div class="ens-dur">Duração: <strong>${escapeHtml(dur.txt)}</strong>${dur.porDia && dur.dias > 1 ? ` · total ${escapeHtml(escHM(dur.porDia * dur.dias))}` : ''}</div>
+        <div class="field"><label>Espaços utilizados</label><div class="ens-chips ens-sel">${draft.espacos.concat((e.espacos||[]).filter(x => !draft.espacos.includes(x))).map(sp => `<button type="button" class="ens-chip ${(e.espacos||[]).includes(sp)?'on':''}" data-sp="${escapeHtml(sp)}">${escapeHtml(sp)}</button>`).join('')}</div></div>
+        <div class="field-row">
+          <div class="field"><label>Pessoa responsável</label><input type="text" data-f="responsavel" value="${escapeHtml(e.responsavel||'')}" placeholder="Nome"></div>
+          <div class="field"><label>Empresa responsável</label><input type="text" data-f="empresa" value="${escapeHtml(e.empresa||'')}" placeholder="Empresa / instituição"></div>
+          <div class="field"><label>Observação <span class="field-note">(opcional)</span></label><input type="text" data-f="obs" maxlength="60" value="${escapeHtml(e.obs||'')}" placeholder="Ex.: Material biológico entra pela doca"></div>
+        </div>
+        <div class="field"><label>Cor no calendário</label>
+          <div class="esc-cor-chips">${ENS_CORES.map(p => `<button type="button" class="esc-chip ${(e.cor||'').toLowerCase()===p.hex?'active':''}" data-cor="${p.hex}" style="background:${p.hex}" title="${p.nome}" aria-label="${p.nome}"></button>`).join('')}
+            <label class="esc-custom" title="Outra cor"><input type="color" data-corlivre value="${escapeHtml(e.cor)}"><span>＋</span></label></div></div>
+        <div class="sem-card-actions"><button class="btn small primary" data-act="fechar" type="button">Concluir</button><button class="btn small danger" data-act="excluir" type="button">Excluir evento</button></div>
+      </div>`;
+    }
+    return `<div class="ens-ev ${aberta?'open':''}" data-evid="${e.id}" style="--bg:${e.cor};--fg:${escRgbCss(escForte(e.cor))}">
+      <div class="ens-ev-head"><i class="ens-sw"></i>${resumo}<button class="btn small ghost" data-act="${aberta?'fechar':'abrir'}" type="button">${aberta?'Fechar':'Editar'}</button></div>${form}</div>`;
+  }
+  function desenhaLista(c){
+    const l = c.eventos.slice();
+    const ab = draft.eventos.find(e => e.id === aberto);
+    if(ab && !l.includes(ab)) l.push(ab);
+    $('ensLista').innerHTML = l.length ? l.map(cardEvento).join('') : '<div class="empty-mini">Nenhum evento neste mês. Toque num dia do calendário ou em "＋ Novo evento".</div>';
+  }
+  function desenhaResumo(c){
+    const t = c.tot, erros = ensErros(draft);
+    $('ensResumo').innerHTML = `
+      ${c.conflitos.length ? `<div class="esc-alert">⚠ Conflito de espaço:<br>${c.conflitos.map(x => '• ' + escapeHtml(x)).join('<br>')}</div>` : (t.eventos ? '<div class="esc-ok">✓ Nenhum conflito de espaço entre os eventos.</div>' : '')}
+      ${erros.length ? `<div class="esc-aviso">ℹ ${erros.map(escapeHtml).join('<br>ℹ ')}</div>` : ''}
+      <div class="esc-tiles">
+        <div class="esc-tile"><span>Eventos no mês</span><strong>${t.eventos}</strong></div>
+        <div class="esc-tile"><span>Dias com evento</span><strong>${t.diasComEvento}</strong><small>de ${c.n} dias</small></div>
+        <div class="esc-tile"><span>Horas de evento</span><strong>${escHM(t.horas)}</strong><small>soma por dia de uso</small></div>
+        <div class="esc-tile"><span>Espaços usados</span><strong>${t.espacos.length}</strong><small>${escapeHtml(t.espacos.slice(0,2).map(x => `${x.nome} (${x.dias}d)`).join(' · '))}</small></div>
+      </div>`;
+  }
+  function desenha(){
+    const c = ensCalc(draft);
+    desenhaCal(c); desenhaDiaBar(c); desenhaLista(c); desenhaResumo(c);
+  }
+  function novoEvento(iso){
+    const mesIni = `${draft.mes}-01`;
+    const ev = { id: novoId(), nome: '', dataIni: iso || mesIni, dataFim: '', horaIni: '', horaFim: '', espacos: [], responsavel: '', empresa: '', obs: '', cor: ENS_CORES[draft.eventos.length % ENS_CORES.length].hex };
+    draft.eventos.push(ev); aberto = ev.id; salvar(); desenha();
+    const el = host.querySelector(`.ens-ev[data-evid="${ev.id}"]`); if(el){ el.scrollIntoView({ block:'nearest', behavior:'smooth' }); const inp = el.querySelector('[data-f="nome"]'); if(inp) inp.focus(); }
+  }
+
+  /* ----- eventos de interface ----- */
+  $('ensCal').addEventListener('click', (e) => {
+    const pill = e.target.closest('.ens-pill');
+    if(pill){ aberto = pill.dataset.evid; desenha(); const el = host.querySelector(`.ens-ev[data-evid="${aberto}"]`); if(el) el.scrollIntoView({ block:'nearest', behavior:'smooth' }); return; }
+    const cell = e.target.closest('.ens-cell[data-iso]'); if(!cell) return;
+    diaSel = diaSel === cell.dataset.iso ? '' : cell.dataset.iso; desenha();
+  });
+  $('ensCal').addEventListener('keydown', (e) => { if((e.key === 'Enter' || e.key === ' ') && e.target.matches('.ens-cell[data-iso]')){ e.preventDefault(); e.target.click(); } });
+  $('ensNovo').addEventListener('click', () => novoEvento(diaSel));
+  $('ensLista').addEventListener('click', async (e) => {
+    const card = e.target.closest('.ens-ev'); if(!card) return;
+    const ev = draft.eventos.find(x => x.id === card.dataset.evid); if(!ev) return;
+    const act = e.target.closest('[data-act]');
+    if(act){
+      if(act.dataset.act === 'abrir'){ aberto = ev.id; desenha(); }
+      else if(act.dataset.act === 'fechar'){ aberto = ''; desenha(); }
+      else if(act.dataset.act === 'excluir'){
+        const ok = await customConfirm(`Excluir o evento “${ev.nome || 'sem nome'}”?`, { confirmLabel:'Excluir' });
+        if(ok){ draft.eventos = draft.eventos.filter(x => x.id !== ev.id); aberto = ''; salvar(); desenha(); }
+      }
+      return;
+    }
+    const sp = e.target.closest('[data-sp]');
+    if(sp){ const nome = sp.dataset.sp; ev.espacos = (ev.espacos || []).includes(nome) ? ev.espacos.filter(x => x !== nome) : (ev.espacos || []).concat(nome); salvar(); desenha(); return; }
+    const cor = e.target.closest('[data-cor]');
+    if(cor){ ev.cor = cor.dataset.cor; salvar(); desenha(); }
+  });
+  $('ensLista').addEventListener('change', (e) => {
+    const card = e.target.closest('.ens-ev'); if(!card) return;
+    const ev = draft.eventos.find(x => x.id === card.dataset.evid); if(!ev) return;
+    if(e.target.matches('[data-corlivre]')){ ev.cor = e.target.value; salvar(); desenha(); return; }
+    const f = e.target.dataset.f; if(!f) return;
+    ev[f] = f === 'nome' || f === 'responsavel' || f === 'empresa' || f === 'obs' ? e.target.value.trim() : e.target.value;
+    if(f === 'dataIni' && ev.dataFim && ev.dataFim < ev.dataIni){ ev.dataFim = ''; const df = card.querySelector('[data-f="dataFim"]'); if(df) df.value = ''; }
+    salvar();
+    // atualização parcial: não recria o formulário aberto (evita perder o foco/clique de quem está digitando)
+    const c = ensCalc(draft);
+    desenhaCal(c); desenhaDiaBar(c); desenhaResumo(c);
+    const sum = card.querySelector('.ens-ev-sum'); if(sum) sum.outerHTML = resumoEvento(ev);
+    const du = card.querySelector('.ens-dur'); if(du){ const d2 = ensDur(ev); du.innerHTML = `Duração: <strong>${escapeHtml(d2.txt)}</strong>${d2.porDia && d2.dias > 1 ? ` · total ${escapeHtml(escHM(d2.porDia * d2.dias))}` : ''}`; }
+  });
+  $('ensAddEspaco').addEventListener('click', () => {
+    const inp = $('ensNovoEspaco'), v = inp.value.trim(); if(!v) return;
+    if(!draft.espacos.some(x => x.toLowerCase() === v.toLowerCase())) draft.espacos.push(v);
+    inp.value = ''; salvar(); desenhaEspacos(); desenha();
+  });
+  $('ensNovoEspaco').addEventListener('keydown', (e) => { if(e.key === 'Enter'){ e.preventDefault(); $('ensAddEspaco').click(); } });
+  $('ensEspacos').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-rmesp]'); if(!b) return;
+    draft.espacos.splice(+b.dataset.rmesp, 1); salvar(); desenhaEspacos(); desenha();
+  });
+  $('ensUnidade').addEventListener('change', (e) => { draft.unidade = e.target.value; salvar(); renderMain(); });
+  $('ensEndereco').addEventListener('change', (e) => { state.unitInfo[draft.unidade] = state.unitInfo[draft.unidade] || {}; state.unitInfo[draft.unidade].address = e.target.value.trim(); salvar(); });
+  $('ensTelefone').addEventListener('change', (e) => { state.unitInfo[draft.unidade] = state.unitInfo[draft.unidade] || {}; state.unitInfo[draft.unidade].phone = e.target.value.trim(); salvar(); });
+  [['ensPara','para'],['ensEmitido','emitidoPor'],['ensObs','observacoes']].forEach(([id, key]) => $(id).addEventListener('change', (e) => { draft[key] = e.target.value; salvar(); }));
+  const trocaMes = () => { draft.mes = `${$('ensAno').value}-${escPad($('ensMes').value)}`; diaSel = ''; aberto = ''; salvar(); desenha(); };
+  $('ensMes').addEventListener('change', trocaMes); $('ensAno').addEventListener('change', trocaMes);
+  $('ensClear').addEventListener('click', async () => {
+    const ok = await customConfirm('Limpar todos os eventos e campos do formulário? O histórico já emitido não será afetado.', { confirmLabel:'Limpar' });
+    if(ok){ state.reportDrafts.ensal = freshEnsalDraft({ unidade: draft.unidade, para: draft.para, espacos: draft.espacos, emitidoPor: draft.emitidoPor }); salvar(); renderMain(); }
+  });
+  $('ensGenerate').addEventListener('click', () => exportEnsalPDF(draft));
+  desenhaEspacos(); desenha();
+  renderEnsalHistory($('ensHistory'));
+}
+function renderEnsalHistory(host){
+  const list = (state.reports.ensal || []).slice().sort((a, b) => b.createdAt - a.createdAt);
+  if(!list.length){ host.innerHTML = `<div class="empty-mini">Nenhum ensalamento emitido ainda. Preencha o formulário acima e clique em "Gerar PDF do ensalamento".</div>`; return; }
+  host.innerHTML = list.map(r => {
+    const ym = escMesOk(r.mes) ? r.mes : escMesPadrao();
+    return `
+    <div class="rel-history-item" data-id="${r.id}">
+      <div class="rel-history-main">
+        <strong>${escapeHtml(ESC_MESES[+ym.slice(5,7)-1])} de ${ym.slice(0,4)} · ${(r.eventos||[]).length} evento${(r.eventos||[]).length === 1 ? '' : 's'}</strong>
+        <div>ITC ${escapeHtml(UNIT_REPORT_LABELS[r.unidade]||'')}${r.para ? ' · para ' + escapeHtml(r.para) : ''}</div>
+      </div>
+      <div class="rel-history-actions">
+        <button class="btn small ghost" data-ensload="${r.id}">↺ Carregar</button>
+        <button class="btn small" data-ensdl="${r.id}">⭳ Baixar de novo</button>
+        <button class="btn small danger" data-ensrm="${r.id}">Excluir</button>
+      </div>
+    </div>`; }).join('');
+  host.querySelectorAll('[data-ensload]').forEach(btn => btn.addEventListener('click', async (e) => {
+    const rec = list.find(r => r.id === e.target.dataset.ensload); if(!rec) return;
+    const ok = await customConfirm('Carregar este ensalamento no formulário? Os dados atuais do formulário serão substituídos.', { confirmLabel:'Carregar' });
+    if(ok){ const copy = JSON.parse(JSON.stringify(rec)); delete copy.id; delete copy.createdAt; state.reportDrafts.ensal = copy; saveData(true); renderMain(); }
+  }));
+  host.querySelectorAll('[data-ensdl]').forEach(btn => btn.addEventListener('click', (e) => { const rec = list.find(r => r.id === e.target.dataset.ensdl); if(rec) exportEnsalPDF(rec, { archive:false }); }));
+  host.querySelectorAll('[data-ensrm]').forEach(btn => btn.addEventListener('click', async (e) => {
+    const id = e.target.dataset.ensrm;
+    const ok = await customConfirm('Excluir este ensalamento do histórico? O PDF já baixado não será afetado.', { confirmLabel:'Excluir' });
+    if(ok){ state.reports.ensal = state.reports.ensal.filter(r => r.id !== id); saveData(true); renderTabs(); renderMain(); }
+  }));
+}
+
+/* ---------- Ensalamento Mensal — PDF (A4 paisagem: página 1 calendário, demais páginas detalhamento) ---------- */
+function buildEnsalPages(report){
+  const pageW = 841.89, pageH = 595.28, mx = 28, contentW = pageW - mx * 2;
+  const RUST=[168,118,62], TEAL=[20,48,45], TINT=[245,247,246], BORDER=[205,214,209],
+        INK=[22,33,28], INKSOFT=[84,101,93], FAINT=[140,150,145], WHITE=[255,255,255], RED=[190,40,40], AMBER=[253,243,224];
+  const c = ensCalc(report);
+  const unitLabel = UNIT_REPORT_LABELS[report.unidade] || 'GRUPO KEFRAYA';
+  const unitInfo = (state.unitInfo && state.unitInfo[report.unidade]) || {};
+  const mesNome = ESC_MESES[c.mm - 1];
+  const pages = [];
+  const nova = () => { const x = makePdfCtx(pageW, pageH); pages.push(x); return x; };
+  const centro = (cx, x, w, y, str, o) => cx.text(x + (w - pdfTextWidth(str, (o && o.size) || 9, { bold: !!(o && o.bold) })) / 2, y, str, o);
+  const corta = (str, w, size, bold) => {
+    str = String(str || ''); const opt = bold ? { bold:true } : {};
+    if(pdfTextWidth(str, size, opt) <= w) return str;
+    while(str.length > 1 && pdfTextWidth(str + '…', size, opt) > w) str = str.slice(0, -1);
+    return str.trimEnd() + '…';
+  };
+  const cab = (cx, titulo, sub) => {
+    let y = 28;
+    cx.text(mx, y, `ENSALAMENTO MENSAL  |  ITC ${unitLabel}`, {bold:true, size:8.6, color:RUST}); y += 23;
+    cx.text(mx, y, titulo, {size:20, color:INK}); y += 14;
+    cx.text(mx, y, sub, {size:8.8, color:INKSOFT}); y += 8;
+    cx.setStroke(...TEAL); cx.setLineWidth(1.2); cx.line(mx, y, pageW - mx, y);
+    return y + 9;
+  };
+  // ----- página 1: calendário -----
+  let cx = nova();
+  const sub = [`Eventos e cursos do mês`, report.para && report.para.trim() ? `Para: ${report.para.trim()}` : ''].filter(Boolean).join('   ·   ');
+  let y = cab(cx, `Ensalamento — ${mesNome} de ${c.ano}`, sub);
+  const tilesH = 38, footH = 30, headH = 15;
+  const obsLines = (report.observacoes || '').trim() ? pdfWrapText(report.observacoes.trim(), contentW - 22, 8).slice(0, 2) : [];
+  const obsH = obsLines.length ? obsLines.length * 10 + 8 + 5 : 0;
+  const avail = pageH - y - headH - (8 + tilesH + 6 + obsH + footH);
+  const rowH = Math.max(50, Math.min(92, avail / c.semanas.length));
+  const cw = contentW / 7;
+  cx.setFill(...TEAL); cx.fillRect(mx, y, contentW, headH);
+  ESC_DOW.forEach((n, i) => centro(cx, mx + i * cw, cw, y + 10.4, n.toUpperCase(), {bold:true, size:7, color:WHITE}));
+  y += headH;
+  const bh = 17, maxBl = Math.max(1, Math.floor((rowH - 14) / (bh + 1)));
+  c.semanas.forEach(w => {
+    for(let i = 0; i < 7; i++){
+      const o = w.cel[i], x = mx + i * cw;
+      if(!o){ cx.setFill(...TINT); cx.fillRect(x, y, cw, rowH); cx.setStroke(...BORDER); cx.setLineWidth(.5); cx.strokeRect(x, y, cw, rowH); continue; }
+      cx.setFill(...((o.dow === 0 || o.dow === 6) ? TINT : WHITE)); cx.fillRect(x, y, cw, rowH);
+      cx.setStroke(...BORDER); cx.setLineWidth(.5); cx.strokeRect(x, y, cw, rowH);
+      cx.text(x + 5, y + 11, String(o.dia), {bold:true, size:9.5, color: o.evs.length ? INK : FAINT});
+      const excesso = o.evs.length > maxBl;
+      const mostra = excesso ? o.evs.slice(0, maxBl - 1) : o.evs;
+      let by = y + 15;
+      mostra.forEach(e => {
+        cx.setFill(...escHexRgb(e.cor)); cx.fillRect(x + 3, by, cw - 6, bh);
+        cx.setFill(...escForte(e.cor)); cx.fillRect(x + 3, by, 2.5, bh);
+        const t1 = `${e.horaIni ? e.horaIni + ' ' : ''}${e.nome || 'Sem nome'}`;
+        cx.text(x + 8, by + 7, corta(t1, cw - 14, 6.2, true), {bold:true, size:6.2, color:INK});
+        const t2 = [(e.espacos || []).join(', '), e.empresa].filter(Boolean).join(' · ');
+        if(t2) cx.text(x + 8, by + 14, corta(t2, cw - 14, 5.5), {size:5.5, color:INKSOFT});
+        by += bh + 1;
+      });
+      if(excesso) cx.text(x + 6, by + 8, `+ ${o.evs.length - mostra.length} evento(s) — ver detalhamento`, {bold:true, size:5.8, color:RUST});
+    }
+    y += rowH;
+  });
+  y += 8;
+  const t = c.tot, esp = t.espacos.slice(0, 2).map(x => `${x.nome} (${x.dias}d)`).join(' · ');
+  const tiles = [['EVENTOS NO MÊS', String(t.eventos), 'cursos e eventos'], ['DIAS COM EVENTO', String(t.diasComEvento), `de ${c.n} dias do mês`], ['HORAS DE EVENTO', escHM(t.horas), 'soma por dia de uso'], ['ESPAÇOS USADOS', String(t.espacos.length), esp || '—']];
+  const tg = 7, tw = (contentW - tg * 3) / 4;
+  tiles.forEach((tl, i) => {
+    const x = mx + i * (tw + tg);
+    cx.setFill(...TINT); cx.fillRect(x, y, tw, tilesH); cx.setStroke(...BORDER); cx.setLineWidth(.6); cx.strokeRect(x, y, tw, tilesH);
+    cx.text(x + 8, y + 11, tl[0], {bold:true, size:6.2, color:FAINT});
+    cx.text(x + 8, y + 26, tl[1], {bold:true, size:14, color:INK});
+    cx.text(x + 8, y + 34, corta(tl[2], tw - 16, 6), {size:6, color:INKSOFT});
+  });
+  y += tilesH + 6;
+  if(obsLines.length){
+    const oh = obsLines.length * 10 + 8;
+    cx.setFill(...AMBER); cx.fillRect(mx, y, contentW, oh); cx.setFill(...RUST); cx.fillRect(mx, y, 3, oh);
+    obsLines.forEach((ln, i) => cx.text(mx + 10, y + 10 + i * 10, ln, {size:8, color:INK}));
+  }
+  // ----- páginas seguintes: detalhamento -----
+  if(c.eventos.length){
+    const cols = [['DATA', 78], ['EVENTO / CURSO', 190], ['HORÁRIO E DURAÇÃO', 135], ['ESPAÇOS', 140], ['RESPONSÁVEL', 115], ['EMPRESA', contentW - 78 - 190 - 135 - 140 - 115]];
+    const limite = pageH - 40;
+    const iniciaPagina = (primeira) => {
+      cx = nova(); let yy = cab(cx, `Detalhamento dos eventos — ${mesNome} de ${c.ano}`, `${t.eventos} evento${t.eventos === 1 ? '' : 's'} · ${escHM(t.horas)} de uso · ordenados por data`);
+      yy += 2; cx.setFill(...TEAL); cx.fillRect(mx, yy, contentW, 15);
+      let xx = mx; cols.forEach(cl => { cx.text(xx + 7, yy + 10.2, cl[0], {bold:true, size:6.6, color:WHITE}); xx += cl[1]; });
+      return yy + 15;
+    };
+    y = iniciaPagina(true);
+    c.eventos.forEach((e, idx) => {
+      const dur = ensDur(e);
+      const cel = [
+        [ensDatas(e)],
+        pdfWrapText(e.nome || 'Sem nome', cols[1][1] - 12, 7.8, { bold:true }).concat(e.obs ? pdfWrapText(e.obs, cols[1][1] - 12, 6.6) : []),
+        pdfWrapText(dur.txt, cols[2][1] - 12, 7.4),
+        pdfWrapText((e.espacos || []).join(', ') || '—', cols[3][1] - 12, 7.4),
+        pdfWrapText(e.responsavel || '—', cols[4][1] - 12, 7.4),
+        pdfWrapText(e.empresa || '—', cols[5][1] - 12, 7.4),
+      ];
+      const linhas = Math.max(...cel.map(l => l.length));
+      const h = Math.max(24, linhas * 9.4 + 10);
+      if(y + h > limite){ y = iniciaPagina(false); }
+      cx.setFill(...(idx % 2 ? TINT : WHITE)); cx.fillRect(mx, y, contentW, h);
+      cx.setFill(...escHexRgb(e.cor)); cx.fillRect(mx, y, 8, h); cx.setFill(...escForte(e.cor)); cx.fillRect(mx, y, 3, h);
+      cx.setStroke(...BORDER); cx.setLineWidth(.4); cx.line(mx, y + h, mx + contentW, y + h);
+      let xx = mx;
+      cel.forEach((ls, k) => {
+        ls.forEach((ln, li) => {
+          const mainName = k === 1 && li < pdfWrapText(e.nome || 'Sem nome', cols[1][1] - 12, 7.8, { bold:true }).length;
+          cx.text(xx + (k === 0 ? 13 : 7), y + 12 + li * 9.4, ln, {bold: k === 0 || mainName, size: mainName ? 7.8 : (k === 1 ? 6.6 : 7.4), color: (k === 1 && !mainName) ? INKSOFT : INK});
+        });
+        xx += cols[k][1];
+      });
+      y += h;
+    });
+  }
+  // rodapé em todas as páginas
+  const footer = [`ITC ${unitLabel}`, unitInfo.address, unitInfo.phone].filter(Boolean).join('  ·  ');
+  pages.forEach((p, i) => {
+    p.setStroke(...BORDER); p.setLineWidth(.7); p.line(mx, pageH - 28, pageW - mx, pageH - 28);
+    p.text(mx, pageH - 16, footer, {bold:true, size:7.2, color:FAINT});
+    const dir = [(report.emitidoPor || '').trim() ? `Emitido por: ${report.emitidoPor.trim()}` : '', pages.length > 1 ? `Página ${i + 1} de ${pages.length}` : ''].filter(Boolean).join('   ·   ');
+    if(dir) p.textRight(pageW - mx, pageH - 16, dir, {size:7.2, color:FAINT});
+  });
+  return { pages, pageW, pageH };
+}
+function generateEnsalPdfBlob(report){
+  const res = buildEnsalPages(report);
+  const pdfString = assemblePdf(res.pages.map(p => p.ops), res.pageW, res.pageH, res.pages.map(p => Array.from(p.usedImages)));
+  return pdfStringToBlob(pdfString);
+}
+async function exportEnsalPDF(report, opts){
+  opts = opts || {};
+  const archive = opts.archive !== false;
+  const erros = ensErros(report);
+  if(erros.length){ toast('Corrija antes de gerar: ' + erros[0], true); return; }
+  const calc = ensCalc(report);
+  if(archive && calc.conflitos.length){
+    const ok = await customConfirm(`Há ${calc.conflitos.length} conflito${calc.conflitos.length === 1 ? '' : 's'} de espaço (dois eventos no mesmo espaço e horário). Gerar o PDF mesmo assim?`, { confirmLabel:'Gerar assim mesmo', danger:false });
+    if(!ok) return;
+  }
+  const btn = document.getElementById('ensGenerate');
+  if(btn){ btn.disabled = true; btn.textContent = 'Gerando PDF…'; }
+  try{
+    const blob = generateEnsalPdfBlob(report);
+    const filename = `ensalamento-${calc.mes}-itc-${(UNIT_REPORT_LABELS[report.unidade] || 'unidade').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'')}.pdf`;
+    let handled = false;
+    try{
+      if(window.claude && typeof window.claude.use === 'function'){
+        const downloads = await window.claude.use('downloads');
+        if(downloads){ await downloads.save({ filename, data: blob }); handled = true; }
+      }
+    }catch(e){ if(e && e.code === 'declined'){ handled = true; } else console.warn('downloads capability failed for ensalamento pdf', e); }
+    if(!handled){
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href = url; a.download = filename;
+      document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+    }
+    toast('PDF exportado');
+    if(archive){
+      const record = JSON.parse(JSON.stringify(report)); record.id = uid(); record.createdAt = Date.now();
+      record.eventos = calc.eventos.map(e => JSON.parse(JSON.stringify(e)));   // só os eventos do mês emitido
+      state.reports.ensal.push(record);
+      saveData(true); renderTabs(); renderMain();
+    }
+  }catch(err){
+    console.warn('Falha ao gerar PDF do ensalamento', err);
+    toast('Não foi possível gerar o PDF — tente novamente', true);
+  }finally{
+    if(btn){ btn.disabled = false; btn.textContent = '⭳ Gerar PDF do ensalamento'; }
+  }
+}
+
 /* ---------- Ações Semanais do Técnico — PDF ---------- */
 function buildSemanalPages(report){
   const pageW = 595.28, pageH = 841.89, marginX = 40;
@@ -10073,7 +10623,7 @@ async function init(){
     const ok = await customConfirm('Apagar TODOS os dados salvos neste navegador (e na nuvem)? Essa ação não pode ser desfeita. As abas do menu são mantidas — só os cartões são apagados.', { confirmLabel:'Apagar tudo' });
     if(ok){
       const keepSections = (state && Array.isArray(state.sectionsConfig) && state.sectionsConfig.length) ? state.sectionsConfig : cloneDefaultSections();
-      state = { sectionsConfig: keepSections, sections: Object.fromEntries(keepSections.map(s => [s.id, Object.fromEntries(s.columns.map(c => [c.id, []]))])), meta:{}, retiradas:[], projetos:[], unitInfo:{}, reportSigner:{name:'',role:''}, reports:{utilizacao:[],termo:[],transporte:[],semanal:[],conferencia:[],escala:[]}, reportDrafts:{utilizacao:null,termo:null,transporte:null,semanal:null,conferencia:null,escala:null}, reportUiType:'utilizacao', transporteCounter:0, camaras:{lista:[],leituras:[],notas:{}}, agenda: agNovoDado(), capacitacao: cpNovoDado(), tabOrder:(state && state.tabOrder) || [], tabsHidden:(state && state.tabsHidden) || [], settings:(state && state.settings) || {backupScriptUrl:'',backupScriptToken:''} };
+      state = { sectionsConfig: keepSections, sections: Object.fromEntries(keepSections.map(s => [s.id, Object.fromEntries(s.columns.map(c => [c.id, []]))])), meta:{}, retiradas:[], projetos:[], unitInfo:{}, reportSigner:{name:'',role:''}, reports:{utilizacao:[],termo:[],transporte:[],semanal:[],conferencia:[],escala:[],ensal:[]}, reportDrafts:{utilizacao:null,termo:null,transporte:null,semanal:null,conferencia:null,escala:null,ensal:null}, reportUiType:'utilizacao', transporteCounter:0, camaras:{lista:[],leituras:[],notas:{}}, agenda: agNovoDado(), capacitacao: cpNovoDado(), tabOrder:(state && state.tabOrder) || [], tabsHidden:(state && state.tabsHidden) || [], settings:(state && state.settings) || {backupScriptUrl:'',backupScriptToken:''} };
       rebuildSectionsRuntime();
       saveData(true);
       renderTabs(); renderMain();

@@ -1742,6 +1742,27 @@
     .esc-tile strong{ font-size:19px; }
     .esc-cor-nome{ min-width:100%; }
   }
+
+  .esc-brush{ display:flex; flex-direction:column; gap:7px; margin-bottom:12px; }
+  .esc-brush-t{ font-size:12px; font-weight:700; letter-spacing:.04em; text-transform:uppercase; color:var(--ink-faint); }
+  .esc-brush-h{ font-size:12px; color:var(--ink-faint); }
+  .esc-brush .esc-seg button{ display:inline-flex; align-items:center; gap:7px; }
+  .esc-brush .esc-seg button i{ width:12px; height:12px; border-radius:4px; background:var(--bc, #fff); border:1px solid rgba(0,0,0,.25); display:inline-block; }
+  .esc-brush .esc-seg button.active i{ border-color:rgba(255,255,255,.7); }
+  .esc-livre{ background:var(--surface); border-right:1px dashed var(--border); }
+  .esc-livre::before{ display:none; }
+  .esc-livre .esc-n{ color:var(--ink-faint); }
+  .esc-fl-livre{ color:var(--ink-faint); font-weight:600; letter-spacing:0; font-size:11px; opacity:.8; }
+  .esc-wdica{ font-size:10.5px; line-height:1.3; color:var(--ink-soft); background:var(--surface); border:1px dashed var(--border); border-radius:8px; padding:4px 6px; }
+  .esc-fo.ok strong{ color:#1f7a47; } .esc-fo:not(.ok) strong{ color:var(--amber); }
+  .esc-info{ margin:12px 0 4px; background:var(--surface-2); color:var(--ink-soft); border:1px solid var(--border-soft); border-radius:12px; padding:9px 14px; font-size:13px; }
+  .esc-aviso{ margin:8px 0 0; background:var(--amber-tint); color:var(--ink-soft); border-radius:12px; padding:8px 14px; font-size:12.5px; }
+  .esc-weekhead, .esc-week{ grid-template-columns:repeat(7, minmax(0,1fr)) 150px; }
+  @media (max-width:760px){
+    .esc-weekhead, .esc-week{ grid-template-columns:repeat(7, minmax(0,1fr)); }
+    .esc-wdica{ flex-basis:100%; }
+    .esc-fl-livre{ font-size:9px; margin-top:12px; }
+  }
 </style>
 </head>
 <body>
@@ -7345,12 +7366,11 @@ function freshEscalaDraft(preserve){
     funcionaria: preserve.funcionaria || '',
     cargo: preserve.cargo || '',
     mes: escMesPadrao(),
+    versao: 2,
     entrada: preserve.entrada || '08:00',
     horasDia: preserve.horasDia || '08:24',
     almocoIni: preserve.almocoIni || '12:00',
     almocoMin: preserve.almocoMin != null ? preserve.almocoMin : 60,
-    folgaA: preserve.folgaA != null ? preserve.folgaA : 6,
-    folgaB: preserve.folgaB != null ? preserve.folgaB : 0,
     cores: Object.assign({}, ESC_CORES_PADRAO, preserve.cores || {}),
     dias: {},
     metaManual: '',
@@ -7358,11 +7378,13 @@ function freshEscalaDraft(preserve){
     emitidoPor: preserve.emitidoPor || '',
   };
 }
-/* Calcula tudo da escala: cada dia (tipo, horário, cor), as semanas (domingo a sábado), totais e avisos. */
+/* Calcula tudo da escala: cada dia (tipo, horário, cor), as semanas (domingo a sábado), totais e avisos.
+   Dias sem marcação são "livres" (a coordenadora define dia a dia). Escalas antigas (v27, com folgas fixas) continuam abrindo como eram. */
 function escCalc(d){
   const mes = escMesOk(d.mes) ? d.mes : escMesPadrao();
   const [ano, mm] = mes.split('-').map(Number);
   const n = escDiasNoMes(mes);
+  const legado = !d.versao && d.folgaA != null;
   const horasDia = escMin(d.horasDia) || 504, almocoMin = Math.max(0, Number(d.almocoMin) || 0);
   const entradaMin = escMin(d.entrada) != null ? escMin(d.entrada) : 480;
   const almIniMin = escMin(d.almocoIni) != null ? escMin(d.almocoIni) : 720;
@@ -7370,9 +7392,9 @@ function escCalc(d){
   const dias = {};
   for(let i = 1; i <= n; i++){
     const iso = escIso(ano, mm, i), dow = escDow(iso), ov = (d.dias && d.dias[iso]) || {};
-    const fixa = dow === Number(d.folgaA) || dow === Number(d.folgaB);
-    const t = ESC_TIPOS.some(x => x.key === ov.t) ? ov.t : (fixa ? 'folga' : 'trab');
-    const cor = escHexOk(ov.cor) ? ov.cor : (escHexOk(cores[t]) ? cores[t] : ESC_CORES_PADRAO[t]);
+    const fixa = legado && (dow === Number(d.folgaA) || dow === Number(d.folgaB));
+    const t = ESC_TIPOS.some(x => x.key === ov.t) ? ov.t : (legado ? (fixa ? 'folga' : 'trab') : 'livre');
+    const cor = t === 'livre' ? '#ffffff' : (escHexOk(ov.cor) ? ov.cor : (escHexOk(cores[t]) ? cores[t] : ESC_CORES_PADRAO[t]));
     const o = { iso, dia: i, dow, t, fixa, cor, obs: (ov.obs || '').trim(), min: 0, ini:'', fim:'', almIni:'', almFim:'', meta: false };
     if(t === 'trab'){
       const ini = escMin(ov.ini) != null ? escMin(ov.ini) : entradaMin;
@@ -7382,7 +7404,7 @@ function escCalc(d){
       o.fim = escClock(ini + horasDia + almocoMin);
       o.iniCustom = escMin(ov.ini) != null && ini !== entradaMin;
     }
-    o.meta = !fixa && (t === 'trab' || t === 'folga');   // folga extra num dia útil conta como horas faltantes; feriado/férias não cobram horas
+    o.meta = !fixa && (t === 'trab' || t === 'folga');   // só usado por escalas antigas
     dias[iso] = o;
   }
   const semanas = [];
@@ -7392,26 +7414,48 @@ function escCalc(d){
     if(!cur || o.dow === 0){ cur = { cel: Array(7).fill(null) }; semanas.push(cur); }
     cur.cel[o.dow] = o;
   }
-  const violacoes = [];
+  const violacoes = [], avisos = [];
   semanas.forEach(w => {
     const ds = w.cel.filter(Boolean);
-    w.n = ds.length;
+    w.n = ds.length; w.cheia = ds.length === 7;
     w.trab = ds.filter(x => x.t === 'trab').length;
-    w.off = ds.length - w.trab;
+    w.folgas = ds.filter(x => x.t === 'folga').length;
+    w.fer = ds.filter(x => x.t === 'feriado' || x.t === 'ausencia').length;
+    w.livre = ds.filter(x => x.t === 'livre').length;
+    w.off = w.folgas + w.fer;
     w.min = ds.reduce((a, x) => a + x.min, 0);
-    w.meta = ds.filter(x => x.meta).length * horasDia;
-    w.exigeFolga = w.n === 7 ? 2 : Math.max(0, w.n - 5);
-    w.ok = w.off >= w.exigeFolga;
+    if(legado){
+      w.exigeFolga = w.cheia ? 2 : Math.max(0, w.n - 5);
+      w.meta = ds.filter(x => x.meta).length * horasDia;
+    } else {
+      w.exigeFolga = w.cheia ? 2 : Math.floor(w.n * 2 / 7);   // semana quebrada pelo virar do mês: folgas proporcionais
+      w.metaDias = Math.max(0, w.n - w.exigeFolga - w.fer);     // feriado/férias não cobram horas
+      w.meta = w.metaDias * horasDia;
+    }
     w.ini = ds[0].iso; w.fim = ds[ds.length - 1].iso;
-    if(!w.ok) violacoes.push(`Semana de ${escCurto(w.ini)} a ${escCurto(w.fim)}: só ${w.off} folga${w.off === 1 ? '' : 's'} — são obrigatórias ${w.exigeFolga} por semana (5×2).`);
+    w.ok = !((legado || w.cheia) && w.off + w.livre < w.exigeFolga);
+    const rotulo = `Semana de ${escCurto(w.ini)} a ${escCurto(w.fim)}`;
+    if(!w.ok) violacoes.push(`${rotulo}: só ${w.off} folga${w.off === 1 ? '' : 's'} e ${w.livre} dia${w.livre === 1 ? '' : 's'} livre${w.livre === 1 ? '' : 's'} — não dá para chegar às ${w.exigeFolga} folgas obrigatórias (5×2).`);
+    else if(!legado && !w.cheia && w.livre === 0 && w.off < w.exigeFolga) avisos.push(`${rotulo} (semana parcial do mês): ${w.off} folga${w.off === 1 ? '' : 's'} no mês — confira se a outra está na semana vizinha.`);
+    // dica de encaixe: o que ainda precisa ser marcado nessa semana
+    w.pendFolga = Math.max(0, w.exigeFolga - w.off);
+    w.pendTrab = legado ? 0 : Math.max(0, w.metaDias - w.trab);
+    w.dica = '';
+    if(!legado && w.livre){
+      const partes = [];
+      if(w.pendTrab) partes.push(`${w.pendTrab} dia${w.pendTrab === 1 ? '' : 's'} de trabalho`);
+      if(w.pendFolga) partes.push(`${w.pendFolga} folga${w.pendFolga === 1 ? '' : 's'}`);
+      const extra = w.livre - w.pendTrab - w.pendFolga;
+      w.dica = (partes.length ? `Falta marcar ${partes.join(' + ')}` : 'Já está completa') + (extra > 0 ? ` · ${extra} livre${extra === 1 ? '' : 's'} p/ extra ou folga` : (extra < 0 ? ' · faltam dias livres' : ''));
+    }
   });
   const todos = Object.values(dias);
   const minTrab = todos.reduce((a, x) => a + x.min, 0);
-  const metaCalc = todos.filter(x => x.meta).length * horasDia;
+  const metaCalc = semanas.reduce((a, w) => a + w.meta, 0);
   const manual = escParseHoras(d.metaManual);
   const minMeta = manual != null ? manual : metaCalc;
   return {
-    mes, ano, mm, n, horasDia, almocoMin, entradaMin, dias, semanas, violacoes,
+    mes, ano, mm, n, horasDia, almocoMin, entradaMin, dias, semanas, violacoes, avisos, legado,
     saidaPadrao: escClock(entradaMin + horasDia + almocoMin),
     metaSemanal: horasDia * 5,
     tot: {
@@ -7419,6 +7463,7 @@ function escCalc(d){
       folgas: todos.filter(x => x.t === 'folga').length,
       feriados: todos.filter(x => x.t === 'feriado').length,
       ausencias: todos.filter(x => x.t === 'ausencia').length,
+      livres: todos.filter(x => x.t === 'livre').length,
       minTrab, minMeta, metaManual: manual != null,
       falta: Math.max(0, minMeta - minTrab), sobra: Math.max(0, minTrab - minMeta),
     },
@@ -7426,7 +7471,16 @@ function escCalc(d){
 }
 function escDiaTexto(o){
   if(o.t === 'trab') return `${o.ini} às ${o.fim}, almoço ${o.almIni} às ${o.almFim}`;
+  if(o.t === 'livre') return 'a definir';
   return (ESC_TIPOS.find(x => x.key === o.t) || {}).label || '';
+}
+/* Escala antiga (com folgas fixas) vira marcação dia a dia: cada dia recebe o tipo que tinha */
+function escMaterializa(rec){
+  if(rec.versao) return rec;
+  const c = escCalc(rec), dias = {};
+  Object.values(c.dias).forEach(o => { dias[o.iso] = Object.assign({}, (rec.dias && rec.dias[o.iso]) || {}, { t: o.t }); });
+  rec.dias = dias; rec.versao = 2; delete rec.folgaA; delete rec.folgaB;
+  return rec;
 }
 
 function buildEscalaSection(host){
@@ -7434,6 +7488,8 @@ function buildEscalaSection(host){
   const draft = state.reportDrafts.escala;
   if(!escMesOk(draft.mes)) draft.mes = escMesPadrao();
   if(!draft.dias || typeof draft.dias !== 'object') draft.dias = {};
+  if(!draft.versao){ draft.versao = 2; delete draft.folgaA; delete draft.folgaB; }   // rascunho da v27: some a folga fixa, os dias voltam livres
+  let brush = '';   // pincel: '' = abrir o dia para editar; senão pinta o tipo escolhido
   draft.cores = Object.assign({}, ESC_CORES_PADRAO, draft.cores || {});
   const unitInfo = state.unitInfo[draft.unidade] || {};
   const anoAtual = new Date().getFullYear();
@@ -7443,7 +7499,7 @@ function buildEscalaSection(host){
   let selecionado = '';
   host.innerHTML = `
     <div class="rel-form panel">
-      <p class="field-help" style="margin:0 0 10px;">Escala mensal da colaboradora <strong>CLT</strong> (5×2: 5 dias de trabalho e <strong>2 folgas por semana</strong>) para enviar à gestora. Defina a jornada, ajuste os dias no calendário (toque num dia para trocar entre trabalho, folga, feriado ou ausência, mudar o horário ou a cor) e gere o PDF com o calendário, as horas trabalhadas e as faltantes.</p>
+      <p class="field-help" style="margin:0 0 10px;">Escala mensal da colaboradora <strong>CLT</strong> (5×2: 5 dias de trabalho e <strong>2 folgas por semana</strong>) para enviar à gestora. Todos os dias começam <strong>livres</strong>: você marca quais serão de trabalho e quais serão de folga (não há dia fixo). O sumário vai somando as horas trabalhadas, a meta e as faltantes, e mostra o que ainda falta encaixar em cada semana.</p>
       <div class="field-row">
         <div class="field"><label>Unidade</label><select id="escUnidade">${Object.keys(UNIT_REPORT_LABELS).map(id => `<option value="${id}" ${draft.unidade===id?'selected':''}>ITC ${escapeHtml(UNIT_REPORT_LABELS[id])}</option>`).join('')}</select></div>
         <div class="field"><label>Endereço da unidade <span class="field-note">(rodapé do PDF)</span></label><input type="text" id="escEndereco" value="${escapeHtml(unitInfo.address||'')}" placeholder="Rua, número — bairro — cidade/UF"></div>
@@ -7459,12 +7515,6 @@ function buildEscalaSection(host){
           <div class="esc-mes">
             <select id="escMes">${ESC_MESES.map((m, i) => `<option value="${i+1}" ${+draft.mes.slice(5,7)===i+1?'selected':''}>${m}</option>`).join('')}</select>
             <select id="escAno">${anos.map(a => `<option value="${a}" ${+draft.mes.slice(0,4)===a?'selected':''}>${a}</option>`).join('')}</select>
-          </div>
-        </div>
-        <div class="field"><label>Folgas fixas da semana</label>
-          <div class="esc-mes">
-            <select id="escFolgaA">${ESC_DOW.map((n, i) => `<option value="${i}" ${Number(draft.folgaA)===i?'selected':''}>${n}</option>`).join('')}</select>
-            <select id="escFolgaB">${ESC_DOW.map((n, i) => `<option value="${i}" ${Number(draft.folgaB)===i?'selected':''}>${n}</option>`).join('')}</select>
           </div>
         </div>
       </div>
@@ -7488,11 +7538,20 @@ function buildEscalaSection(host){
 
       <div class="subsection">
         <h5><span>Calendário do mês</span></h5>
+        <div class="esc-brush">
+          <span class="esc-brush-t">Marcar dias:</span>
+          <div class="esc-seg" id="escBrush" role="group" aria-label="Tipo a marcar">
+            <button type="button" data-brush="" class="active">✎ Editar um dia</button>
+            ${ESC_TIPOS.map(t => `<button type="button" data-brush="${t.key}" style="--bc:${draft.cores[t.key]}"><i></i>${escapeHtml(t.label)}</button>`).join('')}
+            <button type="button" data-brush="livre"><i></i>Limpar</button>
+          </div>
+          <small class="esc-brush-h">Escolha um tipo e toque nos dias do calendário para marcar. Com "Editar um dia" você abre o dia para mudar horário, observação e cor.</small>
+        </div>
         <div id="escCal"></div>
         <div id="escEditor"></div>
         <div id="escResumo"></div>
         <div class="sem-card-actions" style="margin-top:10px;">
-          <button class="btn small ghost" id="escReset" type="button">Voltar todos os dias ao padrão do mês</button>
+          <button class="btn small ghost" id="escReset" type="button">Deixar todos os dias livres</button>
         </div>
       </div>
 
@@ -7529,6 +7588,7 @@ function buildEscalaSection(host){
     const linhas = c.semanas.map(w => {
       const cells = w.cel.map(o => {
         if(!o) return '<div class="esc-cell esc-vazia"></div>';
+        if(o.t === 'livre') return `<button type="button" class="esc-cell esc-livre ${o.iso===selecionado?'sel':''}" data-iso="${o.iso}" aria-label="${o.dia} — ${escapeHtml(ESC_DOW[o.dow])}: a definir"><span class="esc-n">${o.dia}</span><span class="esc-fl esc-fl-livre">definir</span></button>`;
         const forte = escRgbCss(escForte(o.cor));
         const horas = o.t === 'trab'
           ? `<span class="esc-h"><span class="esc-t1">${o.ini}</span><span class="esc-sep"> – </span><span class="esc-t2">${o.fim}</span></span><span class="esc-s">${escHM(o.min)}</span>`
@@ -7539,14 +7599,16 @@ function buildEscalaSection(host){
       const falta = Math.max(0, w.meta - w.min), sobra = Math.max(0, w.min - w.meta);
       return `<div class="esc-week ${w.ok?'':'esc-week-bad'}">${cells}
         <div class="esc-wk"><div><span>Trabalhadas</span><strong>${escHM(w.min)}</strong></div><div><span>Meta</span><strong>${escHM(w.meta)}</strong></div>
-        <div class="${falta?'esc-neg':sobra?'esc-pos':''}"><span>${sobra && !falta ? 'A mais' : 'Faltam'}</span><strong>${escHM(sobra && !falta ? sobra : falta)}</strong></div></div></div>`;
+        <div class="${falta?'esc-neg':sobra?'esc-pos':''}"><span>${sobra && !falta ? 'A mais' : 'Faltam'}</span><strong>${escHM(sobra && !falta ? sobra : falta)}</strong></div>
+        <div class="esc-fo ${w.off >= w.exigeFolga ? 'ok' : ''}"><span>Folgas</span><strong>${w.off}/${w.exigeFolga}</strong></div>${w.dica ? `<div class="esc-wdica">${escapeHtml(w.dica)}</div>` : ''}</div></div>`;
     }).join('');
     $('escCal').innerHTML = `<div class="esc-cal"><div class="esc-weekhead">${cab}</div>${linhas}</div>`;
     const t = c.tot;
     $('escResumo').innerHTML = `
-      ${c.violacoes.length ? `<div class="esc-alert">⚠ ${c.violacoes.map(escapeHtml).join('<br>⚠ ')}<br><small>Ajuste os dias marcados em vermelho para poder gerar o PDF.</small></div>` : `<div class="esc-ok">✓ Todas as semanas têm as folgas obrigatórias (5×2).</div>`}
+      ${c.violacoes.length ? `<div class="esc-alert">⚠ ${c.violacoes.map(escapeHtml).join('<br>⚠ ')}<br><small>Ajuste os dias da semana marcada em vermelho para poder gerar o PDF.</small></div>` : (t.livres ? `<div class="esc-info">Ainda há <strong>${t.livres}</strong> dia${t.livres === 1 ? '' : 's'} livre${t.livres === 1 ? '' : 's'} para definir. A cada marcação as horas abaixo são recalculadas.</div>` : `<div class="esc-ok">✓ Todos os dias definidos e todas as semanas com as folgas obrigatórias (5×2).</div>`)}
+      ${c.avisos.length ? `<div class="esc-aviso">ℹ ${c.avisos.map(escapeHtml).join('<br>ℹ ')}</div>` : ''}
       <div class="esc-tiles">
-        <div class="esc-tile"><span>Dias de trabalho</span><strong>${t.diasTrab}</strong></div>
+        <div class="esc-tile"><span>Dias de trabalho</span><strong>${t.diasTrab}</strong>${t.livres ? `<small>${t.livres} livre${t.livres === 1 ? '' : 's'} p/ definir</small>` : ''}</div>
         <div class="esc-tile"><span>Folgas</span><strong>${t.folgas}</strong>${t.feriados || t.ausencias ? `<small>+ ${t.feriados} feriado(s), ${t.ausencias} ausência(s)</small>` : ''}</div>
         <div class="esc-tile"><span>Horas trabalhadas</span><strong>${escHM(t.minTrab)}</strong></div>
         <div class="esc-tile"><span>Meta do mês${t.metaManual ? ' (manual)' : ''}</span><strong>${escHM(t.minMeta)}</strong></div>
@@ -7556,24 +7618,24 @@ function buildEscalaSection(host){
   }
   function desenhaEditor(c){
     const box = $('escEditor');
-    if(!selecionado || !c.dias[selecionado]){ box.innerHTML = `<div class="esc-dica">Toque num dia do calendário para trocar entre trabalho / folga / feriado / ausência, mudar o horário de entrada ou a cor desse dia.</div>`; return; }
+    if(!selecionado || !c.dias[selecionado]){ box.innerHTML = `<div class="esc-dica">Escolha um tipo em “Marcar dias” e toque nos dias para marcar rapidamente — ou deixe em “Editar um dia” e toque num dia para mudar tipo, horário de entrada, observação ou cor.</div>`; return; }
     const o = c.dias[selecionado], ov = draft.dias[selecionado] || {};
     box.innerHTML = `
       <div class="esc-editor" style="--bg:${o.cor};--fg:${escRgbCss(escForte(o.cor))}">
         <div class="esc-ed-head"><strong>${escapeHtml(ESC_DOW[o.dow])}, ${escCurto(o.iso)}</strong><button type="button" class="btn small ghost" id="escEdFechar">Fechar</button></div>
-        <div class="esc-seg" role="group" aria-label="Tipo do dia">${ESC_TIPOS.map(t => `<button type="button" class="${o.t===t.key?'active':''}" data-tipo="${t.key}">${escapeHtml(t.label)}</button>`).join('')}</div>
+        <div class="esc-seg" role="group" aria-label="Tipo do dia">${ESC_TIPOS.map(t => `<button type="button" class="${o.t===t.key?'active':''}" data-tipo="${t.key}">${escapeHtml(t.label)}</button>`).join('')}<button type="button" class="${o.t==='livre'?'active':''}" data-tipo="livre">Livre (a definir)</button></div>
         <div class="field-row" style="margin-top:10px;">
           ${o.t === 'trab' ? `<div class="field"><label>Entrada neste dia <span class="field-note">(vazio = ${escapeHtml(draft.entrada)})</span></label><input type="time" id="escEdIni" value="${escapeHtml(ov.ini || '')}"><span class="field-note">Saída: ${o.fim} · almoço ${o.almIni} às ${o.almFim}</span></div>` : ''}
           <div class="field"><label>Observação <span class="field-note">(opcional)</span></label><input type="text" id="escEdObs" maxlength="40" value="${escapeHtml(ov.obs || '')}" placeholder="Ex.: Banco de horas"></div>
         </div>
-        <div class="field"><label>Cor deste dia</label>
+        ${o.t === 'livre' ? '' : `<div class="field"><label>Cor deste dia</label>
           <div class="esc-cor-chips">
             <button type="button" class="esc-chip esc-chip-pad ${ov.cor ? '' : 'active'}" data-hex="" title="Cor padrão do tipo">padrão</button>
             ${ESC_PALETA.map(p => `<button type="button" class="esc-chip ${(ov.cor||'').toLowerCase()===p.hex?'active':''}" data-hex="${p.hex}" style="background:${p.hex}" title="${p.nome}" aria-label="${p.nome}"></button>`).join('')}
             <label class="esc-custom" title="Outra cor"><input type="color" id="escEdCor" value="${o.cor}"><span>＋</span></label>
           </div>
-        </div>
-        <button type="button" class="btn small" id="escEdPadrao">Voltar este dia ao padrão</button>
+        </div>`}
+        <button type="button" class="btn small" id="escEdPadrao">Deixar este dia livre</button>
       </div>`;
     box.querySelector('#escEdFechar').addEventListener('click', () => { selecionado = ''; desenha(); });
     box.querySelector('#escEdPadrao').addEventListener('click', () => { delete draft.dias[selecionado]; salvar(); desenha(); });
@@ -7582,25 +7644,33 @@ function buildEscalaSection(host){
     if(ini) ini.addEventListener('change', () => setDia(selecionado, { ini: ini.value }));
     box.querySelector('#escEdObs').addEventListener('change', (e) => setDia(selecionado, { obs: e.target.value.trim() }));
     box.querySelectorAll('.esc-chip').forEach(b => b.addEventListener('click', () => setDia(selecionado, { cor: b.dataset.hex })));
-    box.querySelector('#escEdCor').addEventListener('change', (e) => setDia(selecionado, { cor: e.target.value }));
+    const cor = box.querySelector('#escEdCor');
+    if(cor) cor.addEventListener('change', (e) => setDia(selecionado, { cor: e.target.value }));
   }
   function setDia(iso, patch){
-    const c = escCalc(draft), padrao = c.dias[iso].fixa ? 'folga' : 'trab';
     const ov = Object.assign({}, draft.dias[iso] || {}, patch);
-    if(ov.t === padrao) delete ov.t;
+    if(ov.t === 'livre') ov.t = '';
     if(patch.t && patch.t !== 'trab') delete ov.ini;          // só dia de trabalho tem horário próprio
+    if(!ESC_TIPOS.some(x => x.key === ov.t)){ delete draft.dias[iso]; salvar(); desenha(); return; }   // livre: apaga tudo do dia
     if(!ov.ini) delete ov.ini;
     if(!ov.obs) delete ov.obs;
     if(!escHexOk(ov.cor)) delete ov.cor;
-    if(Object.keys(ov).length) draft.dias[iso] = ov; else delete draft.dias[iso];
+    draft.dias[iso] = ov;
     salvar(); desenha();
   }
 
   /* ----- eventos ----- */
   $('escCal').addEventListener('click', (e) => {
     const b = e.target.closest('.esc-cell[data-iso]'); if(!b) return;
+    if(brush){ setDia(b.dataset.iso, { t: brush }); return; }
     selecionado = selecionado === b.dataset.iso ? '' : b.dataset.iso; desenha();
     if(selecionado) $('escEditor').scrollIntoView({ block:'nearest', behavior:'smooth' });
+  });
+  $('escBrush').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-brush]'); if(!b) return;
+    brush = b.dataset.brush;
+    $('escBrush').querySelectorAll('button').forEach(x => x.classList.toggle('active', x === b));
+    if(brush){ selecionado = ''; desenha(); }
   });
   $('escCores').addEventListener('click', (e) => {
     const b = e.target.closest('.esc-chip[data-hex]'); if(!b) return;
@@ -7618,12 +7688,6 @@ function buildEscalaSection(host){
   $('escMeta').addEventListener('change', (e) => { draft.metaManual = e.target.value.trim(); salvar(); desenha(); });
   const trocaMes = () => { draft.mes = `${$('escAno').value}-${escPad($('escMes').value)}`; selecionado = ''; salvar(); desenha(); };
   $('escMes').addEventListener('change', trocaMes); $('escAno').addEventListener('change', trocaMes);
-  const trocaFolga = (qual) => (e) => {
-    const outra = qual === 'folgaA' ? 'folgaB' : 'folgaA';
-    if(Number(e.target.value) === Number(draft[outra])){ toast('As duas folgas fixas precisam ser em dias diferentes', true); e.target.value = draft[qual]; return; }
-    draft[qual] = Number(e.target.value); salvar(); desenha();
-  };
-  $('escFolgaA').addEventListener('change', trocaFolga('folgaA')); $('escFolgaB').addEventListener('change', trocaFolga('folgaB'));
   [['escEntrada','entrada'],['escHorasDia','horasDia'],['escAlmocoIni','almocoIni']].forEach(([id, key]) => $(id).addEventListener('change', (e) => {
     if(escMin(e.target.value) == null){ e.target.value = draft[key]; return; }
     if(key === 'horasDia' && !escMin(e.target.value)){ e.target.value = draft[key]; toast('Informe as horas por dia (ex.: 08:24)', true); return; }
@@ -7631,13 +7695,13 @@ function buildEscalaSection(host){
   }));
   $('escAlmocoMin').addEventListener('change', (e) => { const v = Math.max(0, Math.min(180, parseInt(e.target.value, 10) || 0)); e.target.value = v; draft.almocoMin = v; salvar(); desenha(); });
   $('escReset').addEventListener('click', async () => {
-    if(!Object.keys(draft.dias).length){ toast('Os dias já estão no padrão'); return; }
-    const ok = await customConfirm('Voltar todos os dias ao padrão (trabalho nos dias úteis e folga nos dias de folga fixa)? As trocas de dia, horários e cores por dia serão perdidas.', { confirmLabel:'Voltar ao padrão' });
+    if(!Object.keys(draft.dias).length){ toast('Todos os dias já estão livres'); return; }
+    const ok = await customConfirm('Deixar todos os dias livres de novo? As marcações de trabalho/folga, horários, observações e cores por dia serão apagadas.', { confirmLabel:'Deixar livres' });
     if(ok){ draft.dias = {}; selecionado = ''; salvar(); desenha(); }
   });
   $('escClear').addEventListener('click', async () => {
     const ok = await customConfirm('Limpar todos os campos do formulário? O histórico já emitido não será afetado.', { confirmLabel:'Limpar' });
-    if(ok){ state.reportDrafts.escala = freshEscalaDraft({ unidade: draft.unidade, gestora: draft.gestora, funcionaria: draft.funcionaria, cargo: draft.cargo, entrada: draft.entrada, horasDia: draft.horasDia, almocoIni: draft.almocoIni, almocoMin: draft.almocoMin, folgaA: draft.folgaA, folgaB: draft.folgaB, cores: draft.cores, emitidoPor: draft.emitidoPor }); salvar(); renderMain(); }
+    if(ok){ state.reportDrafts.escala = freshEscalaDraft({ unidade: draft.unidade, gestora: draft.gestora, funcionaria: draft.funcionaria, cargo: draft.cargo, entrada: draft.entrada, horasDia: draft.horasDia, almocoIni: draft.almocoIni, almocoMin: draft.almocoMin, cores: draft.cores, emitidoPor: draft.emitidoPor }); salvar(); renderMain(); }
   });
   $('escGenerate').addEventListener('click', () => exportEscalaPDF(draft));
   desenhaCores(); desenha();
@@ -7663,7 +7727,7 @@ function renderEscalaHistory(host){
   host.querySelectorAll('[data-escload]').forEach(btn => btn.addEventListener('click', async (e) => {
     const rec = list.find(r => r.id === e.target.dataset.escload); if(!rec) return;
     const ok = await customConfirm('Carregar esta escala no formulário? Os dados atuais do formulário serão substituídos.', { confirmLabel:'Carregar' });
-    if(ok){ const copy = JSON.parse(JSON.stringify(rec)); delete copy.id; delete copy.createdAt; state.reportDrafts.escala = copy; saveData(true); renderMain(); }
+    if(ok){ const copy = escMaterializa(JSON.parse(JSON.stringify(rec))); delete copy.id; delete copy.createdAt; state.reportDrafts.escala = copy; saveData(true); renderMain(); }
   }));
   host.querySelectorAll('[data-escdl]').forEach(btn => btn.addEventListener('click', (e) => { const rec = list.find(r => r.id === e.target.dataset.escdl); if(rec) exportEscalaPDF(rec, { archive:false }); }));
   host.querySelectorAll('[data-escrm]').forEach(btn => btn.addEventListener('click', async (e) => {
@@ -8706,7 +8770,7 @@ function buildEscalaPages(report){
   ctx.text(mx, y, `Escala mensal — ${mesNome} de ${c.ano}`, {size:20, color:INK}); y += 15;
   const quem = [report.funcionaria && report.funcionaria.trim(), report.cargo && report.cargo.trim()].filter(Boolean).join(' — ');
   ctx.text(mx, y, `Colaboradora: ${quem || '—'}   ·   Regime CLT, escala 5×2`, {bold:true, size:9.4, color:INK}); y += 12.5;
-  const sub2 = [report.gestora && report.gestora.trim() ? `Para: ${report.gestora.trim()}` : '', `Jornada: ${escHM(c.horasDia)} por dia + ${c.almocoMin >= 60 && c.almocoMin % 60 === 0 ? (c.almocoMin / 60) + 'h' : c.almocoMin + ' min'} de almoço (${escHM(c.metaSemanal)} por semana)`, `Folgas fixas: ${ESC_DOW[Number(report.folgaA)] ? ESC_DOW[Number(report.folgaA)] : ''} e ${ESC_DOW[Number(report.folgaB)] || ''}`].filter(Boolean).join('   ·   ');
+  const sub2 = [report.gestora && report.gestora.trim() ? `Para: ${report.gestora.trim()}` : '', `Jornada: ${escHM(c.horasDia)} por dia + ${c.almocoMin >= 60 && c.almocoMin % 60 === 0 ? (c.almocoMin / 60) + 'h' : c.almocoMin + ' min'} de almoço (${escHM(c.metaSemanal)} por semana)`, '2 folgas por semana'].filter(Boolean).join('   ·   ');
   ctx.text(mx, y, sub2, {size:8.6, color:INKSOFT});
   // legenda (canto direito)
   const cores = Object.assign({}, ESC_CORES_PADRAO, report.cores || {});
@@ -8741,6 +8805,12 @@ function buildEscalaPages(report){
       const o = w.cel[i], x = mx + i * cw;
       if(!o){ ctx.setFill(...TINT); ctx.fillRect(x, y, cw, rowH); ctx.setStroke(...BORDER); ctx.setLineWidth(.5); ctx.strokeRect(x, y, cw, rowH); continue; }
       const bg = escHexRgb(o.cor), forte = escForte(o.cor);
+      if(o.t === 'livre'){
+        ctx.setFill(...WHITE); ctx.fillRect(x, y, cw, rowH); ctx.setStroke(...BORDER); ctx.setLineWidth(.5); ctx.strokeRect(x, y, cw, rowH);
+        ctx.text(x + 8, y + 14, String(o.dia), {bold:true, size:12, color:FAINT});
+        centro(x, cw, y + rowH / 2 + 4, 'A DEFINIR', {bold:true, size:8, color:BORDER});
+        continue;
+      }
       ctx.setFill(...bg); ctx.fillRect(x, y, cw, rowH);
       ctx.setStroke(...BORDER); ctx.setLineWidth(.5); ctx.strokeRect(x, y, cw, rowH);
       ctx.setFill(...forte); ctx.fillRect(x, y, 3, rowH);
@@ -8770,7 +8840,7 @@ function buildEscalaPages(report){
 
   // resumo do mês
   const t = c.tot, tiles = [
-    ['DIAS DE TRABALHO', String(t.diasTrab), `${escHM(c.horasDia)} + almoço por dia`, INK],
+    ['DIAS DE TRABALHO', String(t.diasTrab), t.livres ? `${t.livres} dia(s) ainda a definir` : `${escHM(c.horasDia)} + almoço por dia`, INK],
     ['FOLGAS', String(t.folgas), (t.feriados || t.ausencias) ? `+ ${t.feriados} feriado(s) · ${t.ausencias} ausência(s)` : '2 por semana (5×2)', INK],
     ['HORAS TRABALHADAS', escHM(t.minTrab), 'programadas na escala', INK],
     ['META DO MÊS', escHM(t.minMeta), t.metaManual ? 'definida manualmente' : `${escHM(c.metaSemanal)} por semana completa`, INK],
@@ -8821,6 +8891,10 @@ async function exportEscalaPDF(report, opts){
     toast('Corrija as semanas sem as 2 folgas obrigatórias antes de gerar o PDF', true);
     const al = document.querySelector('.esc-alert'); if(al) al.scrollIntoView({ block:'center', behavior:'smooth' });
     return;
+  }
+  if(archive && calc.tot.livres > 0){
+    const ok = await customConfirm(`Ainda há ${calc.tot.livres} dia${calc.tot.livres === 1 ? '' : 's'} sem definição (livre${calc.tot.livres === 1 ? '' : 's'}). Eles sairão como "A definir" no PDF e as horas faltantes ficarão em aberto. Gerar mesmo assim?`, { confirmLabel:'Gerar assim mesmo', danger:false });
+    if(!ok) return;
   }
   const btn = document.getElementById('escGenerate');
   if(btn){ btn.disabled = true; btn.textContent = 'Gerando PDF…'; }

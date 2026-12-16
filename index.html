@@ -1666,6 +1666,82 @@
     .card{ padding:13px 14px 12px 16px; }
     .login-card{ padding:28px 22px; }
   }
+
+  /* ===== Escala Mensal (CLT 5×2) ===== */
+  .esc-mes{ display:flex; gap:8px; }
+  .esc-mes select{ flex:1 1 auto; min-width:0; }
+  .esc-saida{ font-size:12.5px; color:var(--ink-soft); background:var(--surface-2); border:1px solid var(--border-soft); border-radius:10px; padding:9px 12px; margin-top:4px; }
+  .esc-cores{ display:flex; flex-direction:column; gap:10px; }
+  .esc-cor-row{ display:flex; align-items:center; gap:12px; flex-wrap:wrap; }
+  .esc-cor-nome{ display:flex; align-items:center; gap:8px; min-width:150px; font-size:13px; font-weight:600; }
+  .esc-cor-nome i{ width:18px; height:18px; border-radius:6px; border:1px solid rgba(0,0,0,.18); display:inline-block; }
+  .esc-cor-chips{ display:flex; align-items:center; gap:7px; flex-wrap:wrap; }
+  .esc-chip{ width:28px; height:28px; border-radius:9px; border:2px solid rgba(0,0,0,.14); cursor:pointer; padding:0; }
+  .esc-chip:hover{ border-color:var(--ink-soft); }
+  .esc-chip.active{ border-color:var(--ink); box-shadow:0 0 0 2px var(--surface), 0 0 0 4px var(--ink); }
+  .esc-chip-pad{ width:auto; padding:0 10px; background:var(--surface); font-size:11.5px; font-weight:600; color:var(--ink-soft); }
+  .esc-custom{ position:relative; width:28px; height:28px; border-radius:9px; border:2px dashed var(--border); display:inline-flex; align-items:center; justify-content:center; cursor:pointer; color:var(--ink-soft); font-weight:700; overflow:hidden; }
+  .esc-custom input{ position:absolute; inset:0; opacity:0; width:100%; height:100%; cursor:pointer; border:none; padding:0; }
+  .esc-cal{ border:1px solid var(--border); border-radius:14px; overflow:hidden; background:var(--surface); }
+  .esc-weekhead, .esc-week{ display:grid; grid-template-columns:repeat(7, minmax(0,1fr)) 124px; }
+  .esc-weekhead{ background:var(--side-bg, #0e1d18); color:#fff; }
+  .esc-dow{ padding:8px 6px; text-align:center; font-size:11px; font-weight:700; letter-spacing:.05em; text-transform:uppercase; }
+  .esc-week{ border-top:1px solid var(--border); }
+  .esc-week-bad{ box-shadow:inset 0 0 0 2px var(--red); }
+  .esc-cell{
+    position:relative; display:flex; flex-direction:column; align-items:center; justify-content:flex-start; gap:2px;
+    min-height:86px; padding:22px 4px 6px; background:var(--bg); color:var(--ink); border:none; border-right:1px solid rgba(0,0,0,.08);
+    font:inherit; cursor:pointer; text-align:center; border-radius:0; transition:filter .12s ease;
+  }
+  .esc-cell::before{ content:""; position:absolute; left:0; top:0; bottom:0; width:4px; background:var(--fg); }
+  .esc-cell:hover{ filter:brightness(.96); }
+  .esc-cell.sel{ outline:3px solid var(--ink); outline-offset:-3px; z-index:1; }
+  .esc-vazia{ background:var(--surface-2); cursor:default; }
+  .esc-vazia::before{ display:none; }
+  .esc-n{ position:absolute; top:5px; left:10px; font-size:14px; font-weight:800; letter-spacing:-.02em; }
+  .esc-h{ font-size:12.5px; font-weight:700; line-height:1.25; white-space:nowrap; }
+  .esc-s{ font-size:11px; color:rgba(0,0,0,.6); font-weight:600; }
+  .esc-fl{ margin-top:14px; font-size:12px; font-weight:800; letter-spacing:.04em; color:var(--fg); }
+  .esc-o{ max-width:100%; font-size:10.5px; color:rgba(0,0,0,.62); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; padding:0 2px; }
+  .esc-wk{ display:flex; flex-direction:column; justify-content:center; gap:5px; padding:8px 10px; background:var(--surface-2); font-size:12px; }
+  .esc-wk > div{ display:flex; justify-content:space-between; gap:6px; }
+  .esc-wk span{ color:var(--ink-faint); }
+  .esc-wk strong{ font-weight:700; }
+  .esc-neg strong{ color:var(--red); } .esc-pos strong{ color:#1f7a47; }
+  .esc-alert{ margin:12px 0 4px; background:var(--red-tint); color:#8f2a22; border:1px solid color-mix(in srgb, var(--red) 40%, transparent); border-radius:12px; padding:10px 14px; font-size:13px; font-weight:500; }
+  .esc-ok{ margin:12px 0 4px; background:var(--green-tint); color:#14603a; border-radius:12px; padding:9px 14px; font-size:13px; font-weight:600; }
+  :root[data-theme="dark"] .esc-alert{ color:#ffb4ab; } :root[data-theme="dark"] .esc-ok{ color:#9fe3bd; }
+  .esc-tiles{ display:grid; grid-template-columns:repeat(auto-fit, minmax(150px,1fr)); gap:10px; margin-top:10px; }
+  .esc-tile{ background:var(--surface-2); border:1px solid var(--border-soft); border-radius:12px; padding:11px 13px; display:flex; flex-direction:column; gap:3px; }
+  .esc-tile span{ font-size:11px; font-weight:700; letter-spacing:.04em; text-transform:uppercase; color:var(--ink-faint); }
+  .esc-tile strong{ font-size:22px; font-weight:800; letter-spacing:-.03em; }
+  .esc-tile small{ font-size:11px; color:var(--ink-soft); }
+  .esc-tile-neg{ background:var(--red-tint); } .esc-tile-neg strong{ color:var(--red); }
+  .esc-tile-pos{ background:var(--amber-tint); } .esc-tile-pos strong{ color:var(--amber); }
+  .esc-tile-ok{ background:var(--green-tint); } .esc-tile-ok strong{ color:#14603a; }
+  .esc-dica{ margin-top:10px; font-size:12.5px; color:var(--ink-faint); }
+  .esc-editor{ margin-top:12px; border:1px solid var(--border); border-left:6px solid var(--fg); border-radius:14px; padding:14px 16px; background:var(--surface); box-shadow:var(--shadow-sm); display:flex; flex-direction:column; gap:6px; }
+  .esc-ed-head{ display:flex; align-items:center; justify-content:space-between; font-size:15px; }
+  .esc-seg{ display:flex; gap:6px; flex-wrap:wrap; }
+  .esc-seg button{ border:1px solid var(--border); background:var(--surface); border-radius:999px; padding:8px 14px; font:inherit; font-size:13px; font-weight:600; cursor:pointer; color:var(--ink-soft); }
+  .esc-seg button.active{ background:var(--ink); color:var(--surface); border-color:var(--ink); }
+  @media (max-width:760px){
+    .esc-weekhead, .esc-week{ grid-template-columns:repeat(7, minmax(0,1fr)); }
+    .esc-dow-sem{ display:none; }
+    .esc-dow{ padding:7px 0; font-size:10px; letter-spacing:0; }
+    .esc-cell{ min-height:70px; padding:20px 1px 4px; }
+    .esc-cell::before{ width:3px; }
+    .esc-n{ left:6px; top:3px; font-size:12px; }
+    .esc-h{ display:flex; flex-direction:column; font-size:11px; }
+    .esc-sep{ display:none; }
+    .esc-s{ font-size:10px; }
+    .esc-fl{ font-size:9.5px; margin-top:12px; letter-spacing:0; }
+    .esc-o{ display:none; }
+    .esc-wk{ grid-column:1 / -1; flex-direction:row; flex-wrap:wrap; justify-content:space-between; padding:7px 10px; font-size:11.5px; }
+    .esc-wk > div{ gap:4px; }
+    .esc-tile strong{ font-size:19px; }
+    .esc-cor-nome{ min-width:100%; }
+  }
 </style>
 </head>
 <body>
@@ -1993,7 +2069,7 @@ function mkCard(opts){
 
 /* ---------- Seed data (transcrito do quadro anterior, como ponto de partida) ---------- */
 function seedData(){
-  const data = { sectionsConfig: cloneDefaultSections(), sections: {}, meta: { seededAt: Date.now() }, retiradas: [], projetos: [], unitInfo: {}, reportSigner: { name:'', role:'' }, reports: { utilizacao: [], termo: [], transporte: [], semanal: [], conferencia: [], tmevento: [] }, reportDrafts: { utilizacao: null, termo: null, transporte: null, semanal: null, conferencia: null, tmevento: null }, reportUiType: 'utilizacao', transporteCounter: 0, camaras: { lista: [], leituras: [], notas: {} }, agenda: agNovoDado(), capacitacao: cpNovoDado(), tabOrder: [], tabsHidden: [], settings: { backupScriptUrl: '', backupScriptToken: '' } };
+  const data = { sectionsConfig: cloneDefaultSections(), sections: {}, meta: { seededAt: Date.now() }, retiradas: [], projetos: [], unitInfo: {}, reportSigner: { name:'', role:'' }, reports: { utilizacao: [], termo: [], transporte: [], semanal: [], conferencia: [], escala: [] }, reportDrafts: { utilizacao: null, termo: null, transporte: null, semanal: null, conferencia: null, escala: null }, reportUiType: 'utilizacao', transporteCounter: 0, camaras: { lista: [], leituras: [], notas: {} }, agenda: agNovoDado(), capacitacao: cpNovoDado(), tabOrder: [], tabsHidden: [], settings: { backupScriptUrl: '', backupScriptToken: '' } };
   for(const s of DEFAULT_SECTIONS){
     data.sections[s.id] = {};
     for(const c of s.columns) data.sections[s.id][c.id] = [];
@@ -2208,19 +2284,19 @@ function normalizeState(data){
   if(!Array.isArray(data.reports.transporte)) data.reports.transporte = [];
   if(!Array.isArray(data.reports.semanal)) data.reports.semanal = [];
   if(!Array.isArray(data.reports.conferencia)) data.reports.conferencia = [];
-  if(!Array.isArray(data.reports.tmevento)) data.reports.tmevento = [];
-  if(!data.reportDrafts || typeof data.reportDrafts !== 'object') data.reportDrafts = { utilizacao: null, termo: null, transporte: null, semanal: null, conferencia: null, tmevento: null };
+  if(!Array.isArray(data.reports.escala)) data.reports.escala = [];
+  if(!data.reportDrafts || typeof data.reportDrafts !== 'object') data.reportDrafts = { utilizacao: null, termo: null, transporte: null, semanal: null, conferencia: null, escala: null };
   delete data.reportDrafts.tempos;
   if(data.reportDrafts.transporte === undefined) data.reportDrafts.transporte = null;
   if(data.reportDrafts.semanal === undefined) data.reportDrafts.semanal = null;
   if(data.reportDrafts.conferencia === undefined) data.reportDrafts.conferencia = null;
-  if(data.reportDrafts.tmevento === undefined) data.reportDrafts.tmevento = null;
+  if(data.reportDrafts.escala === undefined) data.reportDrafts.escala = null;
   // migrate the old single-draft shape (pre-Termo de Utilização) into the new per-type map
   if(data.reportDraft && typeof data.reportDraft === 'object' && !data.reportDrafts.utilizacao){
     data.reportDrafts.utilizacao = data.reportDraft;
   }
   delete data.reportDraft;
-  if(!['utilizacao','termo','transporte','semanal','conferencia','tmevento'].includes(data.reportUiType)) data.reportUiType = 'utilizacao';
+  if(!['utilizacao','termo','transporte','semanal','conferencia','escala'].includes(data.reportUiType)) data.reportUiType = 'utilizacao';
   if(typeof data.transporteCounter !== 'number' || data.transporteCounter < 0) data.transporteCounter = 0;
   // o contador nunca pode voltar pra trás de um código já emitido, mesmo que
   // algum registro tenha sido editado/importado manualmente.
@@ -2836,7 +2912,7 @@ function renderTabs(){
     else if(s.id === 'eventos') count = `<span class="tab-count">${(state.projetos||[]).reduce((n, p) => n + (p.tarefas||[]).filter(t => !t.feito).length, 0)}</span>`;
     else if(s.id === 'agenda'){ const c = agContagemTab(); count = c.atr ? `<span class="tab-count tab-alert" title="Itens atrasados">⚠ ${c.atr}</span>` : `<span class="tab-count" title="Pendentes hoje">${c.dia}</span>`; }
     else if(s.id === 'capacitacao') count = `<span class="tab-count" title="Técnicos cadastrados">${((state.capacitacao || {}).tecnicos || []).length}</span>`;
-    else if(s.id === 'relatorios') count = `<span class="tab-count">${(state.reports.utilizacao||[]).length + (state.reports.termo||[]).length + (state.reports.transporte||[]).length + (state.reports.semanal||[]).length + (state.reports.conferencia||[]).length + (state.reports.tmevento||[]).length}</span>`;
+    else if(s.id === 'relatorios') count = `<span class="tab-count">${(state.reports.utilizacao||[]).length + (state.reports.termo||[]).length + (state.reports.transporte||[]).length + (state.reports.semanal||[]).length + (state.reports.conferencia||[]).length + (state.reports.escala||[]).length}</span>`;
     else if(s.id !== 'dashboard') count = `<span class="tab-count">${countActive(s.id)}</span>`;
     return `<button class="tab-btn ${currentSectionId===s.id?'active':''}" data-accent="${s.id}" data-nav="${s.id}">
       <span class="tab-dot"></span>${s.icon ? s.icon+' ' : ''}${escapeHtml(s.label)} ${count}
@@ -5908,7 +5984,7 @@ const REPORT_TYPES = [
   { id:'transporte', label:'Protocolo de Transporte', icon:'🚑' },
   { id:'semanal', label:'Ações Semanais do Técnico', icon:'🗓️' },
   { id:'conferencia', label:'Conferência de Peças', icon:'🔎' },
-  { id:'tmevento', label:'Tempos e Movimentos do Evento', icon:'⏱️' },
+  { id:'escala', label:'Escala Mensal (CLT 5×2)', icon:'📆' },
 ];
 
 function freshUtilizacaoDraft(preserve){
@@ -6135,7 +6211,7 @@ function buildRelatorios(){
   else if(state.reportUiType === 'transporte') buildTransporteSection(host);
   else if(state.reportUiType === 'semanal') buildSemanalSection(host);
   else if(state.reportUiType === 'conferencia') buildConferenciaSection(host);
-  else if(state.reportUiType === 'tmevento') buildTmEventoSection(host);
+  else if(state.reportUiType === 'escala') buildEscalaSection(host);
   else buildUtilizacaoSection(host);
 
   return wrap;
@@ -7218,221 +7294,382 @@ function renderConferenciaHistory(host){
   }));
 }
 
-/* ---------- Tempos e Movimentos do Evento — informativo operacional de 1 página para a gestão do prédio ---------- */
-function freshTmCrono(){ return { id: uid(), dia:'', ini:'', fim:'', atividade:'', local:'', resp:'', cor:'' }; }
-function freshTmApoio(texto){ return { id: uid(), dia:'', ini:'', fim:'', apoio: texto || '', local:'', obs:'', cor:'' }; }
-function freshTmEventoDraft(preserve){
+/* ---------- Escala Mensal (CLT 5×2) — calendário da funcionária para a gestora ---------- */
+const ESC_MESES = ['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+const ESC_DOW = ['Domingo','Segunda-feira','Terça-feira','Quarta-feira','Quinta-feira','Sexta-feira','Sábado'];
+const ESC_DOW_CURTO = ['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
+const ESC_TIPOS = [
+  { key:'trab', label:'Trabalho', tag:'TRABALHO' },
+  { key:'folga', label:'Folga', tag:'FOLGA' },
+  { key:'feriado', label:'Feriado', tag:'FERIADO' },
+  { key:'ausencia', label:'Férias / ausência', tag:'AUSÊNCIA' },
+];
+const ESC_CORES_PADRAO = { trab:'#cfe4ff', folga:'#cdf0d4', feriado:'#fff1a8', ausencia:'#ffd3e2' };
+const ESC_PALETA = [
+  { hex:'#cfe4ff', nome:'Azul' }, { hex:'#cdf0d4', nome:'Verde' }, { hex:'#fff1a8', nome:'Amarelo' },
+  { hex:'#ffd3e2', nome:'Rosa' }, { hex:'#ffddb8', nome:'Laranja' }, { hex:'#e2d6ff', nome:'Roxo' },
+  { hex:'#c9f0ee', nome:'Turquesa' }, { hex:'#e4e7e5', nome:'Cinza' }, { hex:'#ffffff', nome:'Branco' },
+];
+const escHexOk = (h) => /^#[0-9a-fA-F]{6}$/.test(h || '');
+const escHexRgb = (h) => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+const escForte = (h) => escHexRgb(h).map(v => Math.round(v * 0.58));
+const escRgbCss = (rgb) => `rgb(${rgb.join(',')})`;
+const escPad = (n) => String(n).padStart(2, '0');
+function escMin(t){ const m = /^([01]\d|2[0-3]):([0-5]\d)$/.exec(t || ''); return m ? (+m[1]) * 60 + (+m[2]) : null; }
+function escClock(min){ const x = ((min % 1440) + 1440) % 1440; return `${escPad(Math.floor(x / 60))}:${escPad(x % 60)}`; }
+function escHM(min){ min = Math.max(0, Math.round(min)); return `${Math.floor(min / 60)}h${escPad(min % 60)}`; }
+function escParseHoras(txt){   // "186", "186,5", "186:12", "186h12" → minutos; vazio/inválido → null
+  const t = String(txt || '').trim().toLowerCase().replace(',', '.');
+  if(!t) return null;
+  let m = /^(\d{1,3})\s*[h:]\s*(\d{1,2})$/.exec(t);
+  if(m) return (+m[1]) * 60 + Math.min(59, +m[2]);
+  m = /^(\d{1,3})(?:\.(\d{1,2}))?\s*h?$/.exec(t);
+  if(m) return Math.round(parseFloat(m[1] + '.' + (m[2] || '0')) * 60);
+  return null;
+}
+const escIso = (y, m, d) => `${y}-${escPad(m)}-${escPad(d)}`;
+const escDiasNoMes = (ym) => { const [y, m] = ym.split('-').map(Number); return new Date(Date.UTC(y, m, 0)).getUTCDate(); };
+const escDow = (iso) => new Date(iso + 'T00:00:00Z').getUTCDay();
+const escMesOk = (ym) => /^\d{4}-(0[1-9]|1[0-2])$/.test(ym || '');
+const escCurto = (iso) => iso.slice(8, 10) + '/' + iso.slice(5, 7);
+function escMesPadrao(){   // a escala costuma ser enviada antes do mês: a partir do dia 15 já sugere o mês seguinte
+  const hoje = camHoje(); let y = +hoje.slice(0, 4), m = +hoje.slice(5, 7);
+  if(+hoje.slice(8, 10) >= 15){ m++; if(m > 12){ m = 1; y++; } }
+  return `${y}-${escPad(m)}`;
+}
+function freshEscalaDraft(preserve){
   preserve = preserve || {};
   return {
     unidade: preserve.unidade || 'jds',
     gestora: preserve.gestora || '',
-    evento:'', empresa:'', dataIni:'', dataFim:'', local:'', participantes:'',
-    empresaResp:'', empresaFone:'', itcResp: preserve.itcResp || '', itcFone: preserve.itcFone || '',
-    cronograma: Array.from({length:5}, freshTmCrono),
-    apoio: [],
-    observacoes:'',
+    funcionaria: preserve.funcionaria || '',
+    cargo: preserve.cargo || '',
+    mes: escMesPadrao(),
+    entrada: preserve.entrada || '08:00',
+    horasDia: preserve.horasDia || '08:24',
+    almocoIni: preserve.almocoIni || '12:00',
+    almocoMin: preserve.almocoMin != null ? preserve.almocoMin : 60,
+    folgaA: preserve.folgaA != null ? preserve.folgaA : 6,
+    folgaB: preserve.folgaB != null ? preserve.folgaB : 0,
+    cores: Object.assign({}, ESC_CORES_PADRAO, preserve.cores || {}),
+    dias: {},
+    metaManual: '',
+    observacoes: '',
     emitidoPor: preserve.emitidoPor || '',
   };
 }
-/* cores para destacar momentos do evento (hex = fundo da linha; forte = barra lateral no PDF) */
-const TM_CORES = [
-  { key:'', label:'Sem cor' },
-  { key:'amarelo', label:'Amarelo', hex:'#fff1a8', forte:'#e6b800' },
-  { key:'verde', label:'Verde', hex:'#cdf0d4', forte:'#2e9e55' },
-  { key:'azul', label:'Azul', hex:'#cfe4ff', forte:'#2f6bff' },
-  { key:'rosa', label:'Rosa', hex:'#ffd3e2', forte:'#e8309c' },
-  { key:'laranja', label:'Laranja', hex:'#ffddb8', forte:'#ff9500' },
-  { key:'roxo', label:'Roxo', hex:'#e2d6ff', forte:'#8e4dff' },
-];
-const tmCor = (key) => TM_CORES.find(c => c.key && c.key === key) || null;
-const hexRgbTm = (h) => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
-const TM_CRONO_COLS = [
-  { key:'dia', label:'Dia (se houver mais de um)', type:'date' },
-  { key:'ini', label:'Início', type:'time' },
-  { key:'fim', label:'Término', type:'time' },
-  { key:'atividade', label:'Atividade / movimentação', placeholder:'Ex.: Chegada da equipe da empresa e montagem de material', type:'text' },
-  { key:'local', label:'Local / sala', placeholder:'Ex.: Laboratório 2', type:'text' },
-  { key:'resp', label:'Responsável', placeholder:'Ex.: Equipe ITC', type:'text' },
-  { key:'cor', label:'Cor (destaque no PDF)', type:'color', options: TM_CORES },
-];
-const TM_APOIO_COLS = [
-  { key:'dia', label:'Dia (se houver mais de um)', type:'date' },
-  { key:'ini', label:'Início', type:'time' },
-  { key:'fim', label:'Término', type:'time' },
-  { key:'apoio', label:'Apoio necessário do prédio / equipe', placeholder:'Ex.: Limpeza das salas e banheiros', type:'text' },
-  { key:'local', label:'Local', placeholder:'Ex.: 2º andar', type:'text' },
-  { key:'obs', label:'Observação', placeholder:'Opcional', type:'text' },
-  { key:'cor', label:'Cor (destaque no PDF)', type:'color', options: TM_CORES },
-];
-const TM_APOIO_PRESETS = ['Abertura do prédio / recepção', 'Montagem de salas e mobiliário', 'Limpeza antes do evento', 'Limpeza durante o evento (pausas)', 'Limpeza final', 'Segurança / portaria', 'Carga e descarga de material', 'Descarte de resíduos'];
-function tmFraseData(ini, fim){
-  const f = (d) => d ? `${semanalWeekday(d)}, ${fmtDate(d)}` : '';
-  if(ini && fim && fim !== ini) return `${f(ini)} a ${f(fim)}`;
-  return f(ini || fim);
-}
-/* menor início e maior término entre cronograma e apoio = janela em que o prédio precisa estar pronto/atendido */
-function tmJanela(rep){
-  const horas = [];
-  [...(rep.cronograma || []), ...(rep.apoio || [])].forEach(r => { if(agHoraValida(r.ini)) horas.push(r.ini); if(agHoraValida(r.fim)) horas.push(r.fim); });
-  if(!horas.length) return '';
-  horas.sort();
-  return horas[0] === horas[horas.length - 1] ? horas[0] : `${horas[0]} às ${horas[horas.length - 1]}`;
-}
-/* "8:00", "08:00", "8h30", "8.30" → minutos do dia; sem horário → null */
-function tmMin(t){
-  const m = /^\s*(\d{1,2})\s*(?:[:hH.]\s*(\d{1,2}))?/.exec(String(t || ''));
-  if(!m) return null;
-  return (+m[1]) * 60 + (m[2] ? +m[2] : 0);
-}
-/* Dia de cada linha: o que foi escolhido; se ficou em branco, herda o da linha de cima (na ordem em que foi digitada);
-   se for a primeira, usa a data inicial do evento (ou o menor dia escolhido).
-   Depois ordena por dia e horário. Linha sem horário continua logo depois da linha de cima.
-   Devolve [{ r, dia }] sem alterar a lista original. */
-function tmPreparar(lista, dataIni, diasDoEvento){
-  const escolhidos = [...(diasDoEvento || []), ...lista.map(r => r.dia)].filter(Boolean).sort();
-  const base = dataIni || escolhidos[0] || '';
-  let diaAnt = base;
-  const itens = lista.map((r, i) => {
-    const dia = r.dia || diaAnt || base; diaAnt = dia;
-    const m = tmMin(r.ini);
-    return { r, dia, min: m == null ? -1 : m, i };
+/* Calcula tudo da escala: cada dia (tipo, horário, cor), as semanas (domingo a sábado), totais e avisos. */
+function escCalc(d){
+  const mes = escMesOk(d.mes) ? d.mes : escMesPadrao();
+  const [ano, mm] = mes.split('-').map(Number);
+  const n = escDiasNoMes(mes);
+  const horasDia = escMin(d.horasDia) || 504, almocoMin = Math.max(0, Number(d.almocoMin) || 0);
+  const entradaMin = escMin(d.entrada) != null ? escMin(d.entrada) : 480;
+  const almIniMin = escMin(d.almocoIni) != null ? escMin(d.almocoIni) : 720;
+  const cores = Object.assign({}, ESC_CORES_PADRAO, d.cores || {});
+  const dias = {};
+  for(let i = 1; i <= n; i++){
+    const iso = escIso(ano, mm, i), dow = escDow(iso), ov = (d.dias && d.dias[iso]) || {};
+    const fixa = dow === Number(d.folgaA) || dow === Number(d.folgaB);
+    const t = ESC_TIPOS.some(x => x.key === ov.t) ? ov.t : (fixa ? 'folga' : 'trab');
+    const cor = escHexOk(ov.cor) ? ov.cor : (escHexOk(cores[t]) ? cores[t] : ESC_CORES_PADRAO[t]);
+    const o = { iso, dia: i, dow, t, fixa, cor, obs: (ov.obs || '').trim(), min: 0, ini:'', fim:'', almIni:'', almFim:'', meta: false };
+    if(t === 'trab'){
+      const ini = escMin(ov.ini) != null ? escMin(ov.ini) : entradaMin;
+      const delta = ini - entradaMin;
+      o.ini = escClock(ini); o.min = horasDia;
+      o.almIni = escClock(almIniMin + delta); o.almFim = escClock(almIniMin + delta + almocoMin);
+      o.fim = escClock(ini + horasDia + almocoMin);
+      o.iniCustom = escMin(ov.ini) != null && ini !== entradaMin;
+    }
+    o.meta = !fixa && (t === 'trab' || t === 'folga');   // folga extra num dia útil conta como horas faltantes; feriado/férias não cobram horas
+    dias[iso] = o;
+  }
+  const semanas = [];
+  let cur = null;
+  for(let i = 1; i <= n; i++){
+    const o = dias[escIso(ano, mm, i)];
+    if(!cur || o.dow === 0){ cur = { cel: Array(7).fill(null) }; semanas.push(cur); }
+    cur.cel[o.dow] = o;
+  }
+  const violacoes = [];
+  semanas.forEach(w => {
+    const ds = w.cel.filter(Boolean);
+    w.n = ds.length;
+    w.trab = ds.filter(x => x.t === 'trab').length;
+    w.off = ds.length - w.trab;
+    w.min = ds.reduce((a, x) => a + x.min, 0);
+    w.meta = ds.filter(x => x.meta).length * horasDia;
+    w.exigeFolga = w.n === 7 ? 2 : Math.max(0, w.n - 5);
+    w.ok = w.off >= w.exigeFolga;
+    w.ini = ds[0].iso; w.fim = ds[ds.length - 1].iso;
+    if(!w.ok) violacoes.push(`Semana de ${escCurto(w.ini)} a ${escCurto(w.fim)}: só ${w.off} folga${w.off === 1 ? '' : 's'} — são obrigatórias ${w.exigeFolga} por semana (5×2).`);
   });
-  // linha sem horário "gruda" na de cima do mesmo dia (herda o horário para ordenar)
-  let d0 = null, m0 = -1;
-  itens.forEach(it => { if(it.dia !== d0){ d0 = it.dia; m0 = -1; } if(tmMin(it.r.ini) == null) it.min = m0; else m0 = it.min; });
-  return itens.sort((a, b) => (a.dia < b.dia ? -1 : a.dia > b.dia ? 1 : 0) || (a.min - b.min) || (a.i - b.i));
+  const todos = Object.values(dias);
+  const minTrab = todos.reduce((a, x) => a + x.min, 0);
+  const metaCalc = todos.filter(x => x.meta).length * horasDia;
+  const manual = escParseHoras(d.metaManual);
+  const minMeta = manual != null ? manual : metaCalc;
+  return {
+    mes, ano, mm, n, horasDia, almocoMin, entradaMin, dias, semanas, violacoes,
+    saidaPadrao: escClock(entradaMin + horasDia + almocoMin),
+    metaSemanal: horasDia * 5,
+    tot: {
+      diasTrab: todos.filter(x => x.t === 'trab').length,
+      folgas: todos.filter(x => x.t === 'folga').length,
+      feriados: todos.filter(x => x.t === 'feriado').length,
+      ausencias: todos.filter(x => x.t === 'ausencia').length,
+      minTrab, minMeta, metaManual: manual != null,
+      falta: Math.max(0, minMeta - minTrab), sobra: Math.max(0, minTrab - minMeta),
+    },
+  };
 }
-function tmOrdenar(lista, dataIni){
-  const prep = tmPreparar(lista, dataIni);
-  if(lista.some(r => r.dia)) prep.forEach(x => { if(!x.r.dia) x.r.dia = x.dia; });   // fixa o dia herdado para a ordem não se perder
-  const ord = prep.map(x => x.r);
-  lista.splice(0, lista.length, ...ord);
+function escDiaTexto(o){
+  if(o.t === 'trab') return `${o.ini} às ${o.fim}, almoço ${o.almIni} às ${o.almFim}`;
+  return (ESC_TIPOS.find(x => x.key === o.t) || {}).label || '';
 }
-function tmVazia(r, campos){ return campos.every(k => !(r[k] || '').trim()); }
 
-function buildTmEventoSection(host){
-  if(!state.reportDrafts.tmevento) state.reportDrafts.tmevento = freshTmEventoDraft();
-  const draft = state.reportDrafts.tmevento;
-  if(!Array.isArray(draft.cronograma)) draft.cronograma = [freshTmCrono()];
-  if(!Array.isArray(draft.apoio)) draft.apoio = [];
+function buildEscalaSection(host){
+  if(!state.reportDrafts.escala) state.reportDrafts.escala = freshEscalaDraft();
+  const draft = state.reportDrafts.escala;
+  if(!escMesOk(draft.mes)) draft.mes = escMesPadrao();
+  if(!draft.dias || typeof draft.dias !== 'object') draft.dias = {};
+  draft.cores = Object.assign({}, ESC_CORES_PADRAO, draft.cores || {});
   const unitInfo = state.unitInfo[draft.unidade] || {};
+  const anoAtual = new Date().getFullYear();
+  const anos = []; for(let a = anoAtual - 1; a <= anoAtual + 2; a++) anos.push(a);
+  if(!anos.includes(+draft.mes.slice(0, 4))) anos.push(+draft.mes.slice(0, 4));
+  anos.sort();
+  let selecionado = '';
   host.innerHTML = `
     <div class="rel-form panel">
-      <p class="field-help" style="margin:0 0 10px;">Informativo objetivo, <strong>de 1 página</strong>, para a gestão geral do prédio: quem é o responsável da empresa, o cronograma do evento e em que horários precisamos de apoio (abertura, montagem, limpeza etc.). Se houver muitas linhas, o PDF reduz a letra automaticamente para continuar em 1 página.</p>
+      <p class="field-help" style="margin:0 0 10px;">Escala mensal da colaboradora <strong>CLT</strong> (5×2: 5 dias de trabalho e <strong>2 folgas por semana</strong>) para enviar à gestora. Defina a jornada, ajuste os dias no calendário (toque num dia para trocar entre trabalho, folga, feriado ou ausência, mudar o horário ou a cor) e gere o PDF com o calendário, as horas trabalhadas e as faltantes.</p>
       <div class="field-row">
-        <div class="field">
-          <label>Unidade do evento</label>
-          <select id="tmvUnidade">${Object.keys(UNIT_REPORT_LABELS).map(id => `<option value="${id}" ${draft.unidade===id?'selected':''}>ITC ${escapeHtml(UNIT_REPORT_LABELS[id])}</option>`).join('')}</select>
+        <div class="field"><label>Unidade</label><select id="escUnidade">${Object.keys(UNIT_REPORT_LABELS).map(id => `<option value="${id}" ${draft.unidade===id?'selected':''}>ITC ${escapeHtml(UNIT_REPORT_LABELS[id])}</option>`).join('')}</select></div>
+        <div class="field"><label>Endereço da unidade <span class="field-note">(rodapé do PDF)</span></label><input type="text" id="escEndereco" value="${escapeHtml(unitInfo.address||'')}" placeholder="Rua, número — bairro — cidade/UF"></div>
+        <div class="field"><label>Telefone</label><input type="text" id="escTelefone" value="${escapeHtml(unitInfo.phone||'')}" placeholder="+55 ..."></div>
+      </div>
+      <div class="field-row">
+        <div class="field"><label>Colaboradora</label><input type="text" id="escFunc" value="${escapeHtml(draft.funcionaria||'')}" placeholder="Nome completo"></div>
+        <div class="field"><label>Cargo <span class="field-note">(opcional)</span></label><input type="text" id="escCargo" value="${escapeHtml(draft.cargo||'')}" placeholder="Ex.: Técnica de anatomia"></div>
+        <div class="field"><label>Para <span class="field-note">(gestora)</span></label><input type="text" id="escGestora" value="${escapeHtml(draft.gestora||'')}" placeholder="Nome da gestora"></div>
+      </div>
+      <div class="field-row">
+        <div class="field"><label>Mês</label>
+          <div class="esc-mes">
+            <select id="escMes">${ESC_MESES.map((m, i) => `<option value="${i+1}" ${+draft.mes.slice(5,7)===i+1?'selected':''}>${m}</option>`).join('')}</select>
+            <select id="escAno">${anos.map(a => `<option value="${a}" ${+draft.mes.slice(0,4)===a?'selected':''}>${a}</option>`).join('')}</select>
+          </div>
         </div>
-        <div class="field">
-          <label>Endereço da unidade <span class="field-note">(rodapé do PDF)</span></label>
-          <input type="text" id="tmvEndereco" value="${escapeHtml(unitInfo.address||'')}" placeholder="Rua, número — bairro — cidade/UF">
-        </div>
-        <div class="field">
-          <label>Telefone</label>
-          <input type="text" id="tmvTelefone" value="${escapeHtml(unitInfo.phone||'')}" placeholder="+55 ...">
-        </div>
-      </div>
-      <div class="field-row">
-        <div class="field"><label>Para <span class="field-note">(gestor(a) do prédio)</span></label><input type="text" id="tmvGestora" value="${escapeHtml(draft.gestora||'')}" placeholder="Nome da gestora geral do prédio"></div>
-        <div class="field"><label>Evento / curso</label><input type="text" id="tmvEvento" value="${escapeHtml(draft.evento||'')}" placeholder="Ex.: Curso de artroscopia"></div>
-        <div class="field"><label>Empresa / cliente</label><input type="text" id="tmvEmpresa" value="${escapeHtml(draft.empresa||'')}" placeholder="Ex.: Stryker"></div>
-      </div>
-      <div class="field-row">
-        <div class="field"><label>Data (ou 1º dia)</label><input type="date" id="tmvDataIni" value="${draft.dataIni||''}"></div>
-        <div class="field"><label>Último dia <span class="field-note">(se for mais de um)</span></label><input type="date" id="tmvDataFim" value="${draft.dataFim||''}"></div>
-        <div class="field"><label>Local / sala(s) no ITC</label><input type="text" id="tmvLocal" value="${escapeHtml(draft.local||'')}" placeholder="Ex.: Laboratório 2 e sala de aula"></div>
-        <div class="field"><label>Participantes <span class="field-note">(aprox.)</span></label><input type="text" id="tmvPart" value="${escapeHtml(draft.participantes||'')}" placeholder="Ex.: 24"></div>
-      </div>
-      <div class="field-row">
-        <div class="field"><label>Responsável da empresa</label><input type="text" id="tmvEmpResp" value="${escapeHtml(draft.empresaResp||'')}" placeholder="Nome (e cargo)"></div>
-        <div class="field"><label>Contato da empresa</label><input type="text" id="tmvEmpFone" value="${escapeHtml(draft.empresaFone||'')}" placeholder="Telefone / e-mail"></div>
-        <div class="field"><label>Responsável ITC no dia</label><input type="text" id="tmvItcResp" value="${escapeHtml(draft.itcResp||'')}" placeholder="Nome"></div>
-        <div class="field"><label>Contato ITC</label><input type="text" id="tmvItcFone" value="${escapeHtml(draft.itcFone||'')}" placeholder="Telefone"></div>
-      </div>
-
-      <div class="subsection">
-        <h5><span>Cronograma do evento</span></h5>
-        <p class="field-help" style="margin:-2px 0 8px;">Cada linha é uma etapa: chegada da empresa, montagem, abertura, pausas/coffee, almoço, encerramento, desmontagem… Use a <strong>cor</strong> no fim da linha para destacar momentos separados do evento (a cor sai no PDF).</p>
-        <div class="rel-items-table-wrap scrollbar"><table class="rel-items-table ret-table" id="tmvCronoTable"></table></div>
-        <div class="sem-card-actions">
-          <button class="btn small" id="tmvAddCrono" type="button">+ Adicionar etapa</button>
-          <button class="btn small ghost" id="tmvOrdCrono" type="button">Ordenar por horário</button>
+        <div class="field"><label>Folgas fixas da semana</label>
+          <div class="esc-mes">
+            <select id="escFolgaA">${ESC_DOW.map((n, i) => `<option value="${i}" ${Number(draft.folgaA)===i?'selected':''}>${n}</option>`).join('')}</select>
+            <select id="escFolgaB">${ESC_DOW.map((n, i) => `<option value="${i}" ${Number(draft.folgaB)===i?'selected':''}>${n}</option>`).join('')}</select>
+          </div>
         </div>
       </div>
 
       <div class="subsection">
-        <h5><span>Apoio necessário do prédio / equipe (horários)</span></h5>
-        <p class="field-help" style="margin:-2px 0 8px;">Em que horário precisamos de gente para abrir, organizar, limpar etc. Clique num atalho para já adicionar a linha e depois preencha o horário.</p>
-        <div class="td-chips" id="tmvPresets" style="margin-bottom:8px;">${TM_APOIO_PRESETS.map((t, i) => `<button type="button" class="td-chip" data-tmpreset="${i}">+ ${escapeHtml(t)}</button>`).join('')}</div>
-        <div class="rel-items-table-wrap scrollbar"><table class="rel-items-table ret-table" id="tmvApoioTable"></table></div>
-        <div class="sem-card-actions">
-          <button class="btn small" id="tmvAddApoio" type="button">+ Outra linha de apoio</button>
-          <button class="btn small ghost" id="tmvOrdApoio" type="button">Ordenar por horário</button>
+        <h5><span>Jornada diária</span></h5>
+        <div class="field-row">
+          <div class="field"><label>Entrada</label><input type="time" id="escEntrada" value="${escapeHtml(draft.entrada)}"></div>
+          <div class="field"><label>Horas trabalhadas por dia</label><input type="time" id="escHorasDia" value="${escapeHtml(draft.horasDia)}"><span class="field-note">8h24 × 5 dias = 42h por semana</span></div>
+          <div class="field"><label>Início do almoço</label><input type="time" id="escAlmocoIni" value="${escapeHtml(draft.almocoIni)}"></div>
+          <div class="field"><label>Almoço (minutos)</label><input type="number" id="escAlmocoMin" min="0" max="180" step="5" value="${Number(draft.almocoMin) || 0}"></div>
+        </div>
+        <div class="esc-saida" id="escSaida"></div>
+      </div>
+
+      <div class="subsection">
+        <h5><span>Cores do calendário</span></h5>
+        <p class="field-help" style="margin:-2px 0 8px;">Escolha a cor de cada tipo de dia (aparece igual no PDF). Para mudar a cor de <strong>um dia só</strong>, toque nele no calendário.</p>
+        <div id="escCores" class="esc-cores"></div>
+      </div>
+
+      <div class="subsection">
+        <h5><span>Calendário do mês</span></h5>
+        <div id="escCal"></div>
+        <div id="escEditor"></div>
+        <div id="escResumo"></div>
+        <div class="sem-card-actions" style="margin-top:10px;">
+          <button class="btn small ghost" id="escReset" type="button">Voltar todos os dias ao padrão do mês</button>
         </div>
       </div>
 
+      <div class="field-row">
+        <div class="field"><label>Meta de horas do mês <span class="field-note">(opcional — vazio = calculada)</span></label><input type="text" id="escMeta" value="${escapeHtml(draft.metaManual||'')}" placeholder="Ex.: 186h00"></div>
+        <div class="field"><label>Emitido por <span class="field-note">(opcional)</span></label><input type="text" id="escEmitido" value="${escapeHtml(draft.emitidoPor||'')}" placeholder="Seu nome e cargo"></div>
+      </div>
       <div class="field">
-        <label>Observações importantes <span class="field-note">(acesso, estacionamento, material biológico, ar-condicionado, resíduos…)</span></label>
-        <textarea id="tmvObs" rows="3" placeholder="Ex.: Entrada de material pela doca às 7h30. Solicitamos limpeza do laboratório apenas após a saída da equipe.">${escapeHtml(draft.observacoes||'')}</textarea>
-      </div>
-      <div class="field-row">
-        <div class="field"><label>Emitido por <span class="field-note">(opcional)</span></label><input type="text" id="tmvEmitido" value="${escapeHtml(draft.emitidoPor||'')}" placeholder="Seu nome e cargo"></div>
+        <label>Observações <span class="field-note">(opcional — aparece no PDF)</span></label>
+        <textarea id="escObs" rows="2" placeholder="Ex.: Feriado de 25/12 já considerado. Troca de folga combinada com a gestora.">${escapeHtml(draft.observacoes||'')}</textarea>
       </div>
       <div class="rel-form-actions">
-        <button class="btn ghost" id="tmvClear" type="button">Limpar formulário</button>
-        <button class="btn primary" id="tmvGenerate" type="button">⭳ Gerar PDF (1 página)</button>
+        <button class="btn ghost" id="escClear" type="button">Limpar formulário</button>
+        <button class="btn primary" id="escGenerate" type="button">⭳ Gerar PDF da escala</button>
       </div>
     </div>
-    <div class="panel"><h3>🗂 Histórico de informativos emitidos</h3><div id="tmvHistory"></div></div>`;
+    <div class="panel"><h3>🗂 Histórico de escalas emitidas</h3><div id="escHistory"></div></div>`;
   const $ = (id) => host.querySelector('#' + id);
-  $('tmvUnidade').addEventListener('change', (e) => { draft.unidade = e.target.value; saveData(true); renderMain(); });
-  $('tmvEndereco').addEventListener('change', (e) => { state.unitInfo[draft.unidade] = state.unitInfo[draft.unidade] || {}; state.unitInfo[draft.unidade].address = e.target.value.trim(); saveData(true); });
-  $('tmvTelefone').addEventListener('change', (e) => { state.unitInfo[draft.unidade] = state.unitInfo[draft.unidade] || {}; state.unitInfo[draft.unidade].phone = e.target.value.trim(); saveData(true); });
-  [['tmvGestora','gestora'],['tmvEvento','evento'],['tmvEmpresa','empresa'],['tmvDataIni','dataIni'],['tmvDataFim','dataFim'],['tmvLocal','local'],['tmvPart','participantes'],['tmvEmpResp','empresaResp'],['tmvEmpFone','empresaFone'],['tmvItcResp','itcResp'],['tmvItcFone','itcFone'],['tmvObs','observacoes'],['tmvEmitido','emitidoPor']]
-    .forEach(([id, key]) => $(id).addEventListener('change', (e) => { draft[key] = e.target.value; saveData(true); }));
-  const cT = $('tmvCronoTable'), aT = $('tmvApoioTable');
-  const redesenha = () => { renderItemsEditTable(cT, draft.cronograma, TM_CRONO_COLS); renderItemsEditTable(aT, draft.apoio, TM_APOIO_COLS); };
-  redesenha();
-  $('tmvAddCrono').addEventListener('click', () => { draft.cronograma.push(freshTmCrono()); saveData(true); redesenha(); });
-  $('tmvAddApoio').addEventListener('click', () => { draft.apoio.push(freshTmApoio('')); saveData(true); redesenha(); });
-  $('tmvOrdCrono').addEventListener('click', () => { tmOrdenar(draft.cronograma, draft.dataIni); saveData(true); redesenha(); });
-  $('tmvOrdApoio').addEventListener('click', () => { tmOrdenar(draft.apoio, draft.dataIni); saveData(true); redesenha(); });
-  host.querySelectorAll('[data-tmpreset]').forEach(b => b.addEventListener('click', () => {
-    draft.apoio.push(freshTmApoio(TM_APOIO_PRESETS[Number(b.dataset.tmpreset)])); saveData(true); redesenha();
-  }));
-  $('tmvClear').addEventListener('click', async () => {
-    const ok = await customConfirm('Limpar todos os campos do formulário? O histórico já emitido não será afetado.', { confirmLabel:'Limpar' });
-    if(ok){ state.reportDrafts.tmevento = freshTmEventoDraft({ unidade: draft.unidade, gestora: draft.gestora, itcResp: draft.itcResp, itcFone: draft.itcFone, emitidoPor: draft.emitidoPor }); saveData(true); renderMain(); }
+  const salvar = () => saveData(true);
+
+  /* ----- desenho do calendário, resumo e editor do dia ----- */
+  function desenhaCores(){
+    $('escCores').innerHTML = ESC_TIPOS.map(t => `
+      <div class="esc-cor-row" data-tipo="${t.key}">
+        <span class="esc-cor-nome"><i style="background:${draft.cores[t.key]}"></i>${escapeHtml(t.label)}</span>
+        <span class="esc-cor-chips">${ESC_PALETA.map(p => `<button type="button" class="esc-chip ${draft.cores[t.key].toLowerCase()===p.hex?'active':''}" data-tipo="${t.key}" data-hex="${p.hex}" style="background:${p.hex}" title="${p.nome}" aria-label="${t.label}: ${p.nome}"></button>`).join('')}
+          <label class="esc-custom" title="Outra cor"><input type="color" data-tipo="${t.key}" value="${draft.cores[t.key]}" aria-label="Outra cor para ${t.label}"><span>＋</span></label></span>
+      </div>`).join('');
+  }
+  function desenha(){
+    const c = escCalc(draft);
+    $('escSaida').innerHTML = `Saída calculada: <strong>${escClock(c.entradaMin + c.horasDia + c.almocoMin)}</strong> — jornada de <strong>${escHM(c.horasDia)}</strong> + ${c.almocoMin} min de almoço (${escapeHtml(draft.almocoIni)} às ${escClock((escMin(draft.almocoIni) || 720) + c.almocoMin)}). Meta semanal: <strong>${escHM(c.metaSemanal)}</strong>.`;
+    const cab = ESC_DOW_CURTO.map(n => `<div class="esc-dow">${n}</div>`).join('') + '<div class="esc-dow esc-dow-sem">Semana</div>';
+    const linhas = c.semanas.map(w => {
+      const cells = w.cel.map(o => {
+        if(!o) return '<div class="esc-cell esc-vazia"></div>';
+        const forte = escRgbCss(escForte(o.cor));
+        const horas = o.t === 'trab'
+          ? `<span class="esc-h"><span class="esc-t1">${o.ini}</span><span class="esc-sep"> – </span><span class="esc-t2">${o.fim}</span></span><span class="esc-s">${escHM(o.min)}</span>`
+          : `<span class="esc-fl">${escapeHtml(ESC_TIPOS.find(x => x.key === o.t).tag)}</span>`;
+        return `<button type="button" class="esc-cell ${o.iso===selecionado?'sel':''}" data-iso="${o.iso}" style="--bg:${o.cor};--fg:${forte}" aria-label="${o.dia} — ${escapeHtml(ESC_DOW[o.dow])}: ${escapeHtml(escDiaTexto(o))}">
+          <span class="esc-n">${o.dia}</span>${horas}${o.obs ? `<span class="esc-o" title="${escapeHtml(o.obs)}">${escapeHtml(o.obs)}</span>` : ''}</button>`;
+      }).join('');
+      const falta = Math.max(0, w.meta - w.min), sobra = Math.max(0, w.min - w.meta);
+      return `<div class="esc-week ${w.ok?'':'esc-week-bad'}">${cells}
+        <div class="esc-wk"><div><span>Trabalhadas</span><strong>${escHM(w.min)}</strong></div><div><span>Meta</span><strong>${escHM(w.meta)}</strong></div>
+        <div class="${falta?'esc-neg':sobra?'esc-pos':''}"><span>${sobra && !falta ? 'A mais' : 'Faltam'}</span><strong>${escHM(sobra && !falta ? sobra : falta)}</strong></div></div></div>`;
+    }).join('');
+    $('escCal').innerHTML = `<div class="esc-cal"><div class="esc-weekhead">${cab}</div>${linhas}</div>`;
+    const t = c.tot;
+    $('escResumo').innerHTML = `
+      ${c.violacoes.length ? `<div class="esc-alert">⚠ ${c.violacoes.map(escapeHtml).join('<br>⚠ ')}<br><small>Ajuste os dias marcados em vermelho para poder gerar o PDF.</small></div>` : `<div class="esc-ok">✓ Todas as semanas têm as folgas obrigatórias (5×2).</div>`}
+      <div class="esc-tiles">
+        <div class="esc-tile"><span>Dias de trabalho</span><strong>${t.diasTrab}</strong></div>
+        <div class="esc-tile"><span>Folgas</span><strong>${t.folgas}</strong>${t.feriados || t.ausencias ? `<small>+ ${t.feriados} feriado(s), ${t.ausencias} ausência(s)</small>` : ''}</div>
+        <div class="esc-tile"><span>Horas trabalhadas</span><strong>${escHM(t.minTrab)}</strong></div>
+        <div class="esc-tile"><span>Meta do mês${t.metaManual ? ' (manual)' : ''}</span><strong>${escHM(t.minMeta)}</strong></div>
+        <div class="esc-tile ${t.falta ? 'esc-tile-neg' : t.sobra ? 'esc-tile-pos' : 'esc-tile-ok'}"><span>${t.sobra && !t.falta ? 'Horas a mais' : 'Horas faltantes'}</span><strong>${escHM(t.sobra && !t.falta ? t.sobra : t.falta)}</strong></div>
+      </div>`;
+    desenhaEditor(c);
+  }
+  function desenhaEditor(c){
+    const box = $('escEditor');
+    if(!selecionado || !c.dias[selecionado]){ box.innerHTML = `<div class="esc-dica">Toque num dia do calendário para trocar entre trabalho / folga / feriado / ausência, mudar o horário de entrada ou a cor desse dia.</div>`; return; }
+    const o = c.dias[selecionado], ov = draft.dias[selecionado] || {};
+    box.innerHTML = `
+      <div class="esc-editor" style="--bg:${o.cor};--fg:${escRgbCss(escForte(o.cor))}">
+        <div class="esc-ed-head"><strong>${escapeHtml(ESC_DOW[o.dow])}, ${escCurto(o.iso)}</strong><button type="button" class="btn small ghost" id="escEdFechar">Fechar</button></div>
+        <div class="esc-seg" role="group" aria-label="Tipo do dia">${ESC_TIPOS.map(t => `<button type="button" class="${o.t===t.key?'active':''}" data-tipo="${t.key}">${escapeHtml(t.label)}</button>`).join('')}</div>
+        <div class="field-row" style="margin-top:10px;">
+          ${o.t === 'trab' ? `<div class="field"><label>Entrada neste dia <span class="field-note">(vazio = ${escapeHtml(draft.entrada)})</span></label><input type="time" id="escEdIni" value="${escapeHtml(ov.ini || '')}"><span class="field-note">Saída: ${o.fim} · almoço ${o.almIni} às ${o.almFim}</span></div>` : ''}
+          <div class="field"><label>Observação <span class="field-note">(opcional)</span></label><input type="text" id="escEdObs" maxlength="40" value="${escapeHtml(ov.obs || '')}" placeholder="Ex.: Banco de horas"></div>
+        </div>
+        <div class="field"><label>Cor deste dia</label>
+          <div class="esc-cor-chips">
+            <button type="button" class="esc-chip esc-chip-pad ${ov.cor ? '' : 'active'}" data-hex="" title="Cor padrão do tipo">padrão</button>
+            ${ESC_PALETA.map(p => `<button type="button" class="esc-chip ${(ov.cor||'').toLowerCase()===p.hex?'active':''}" data-hex="${p.hex}" style="background:${p.hex}" title="${p.nome}" aria-label="${p.nome}"></button>`).join('')}
+            <label class="esc-custom" title="Outra cor"><input type="color" id="escEdCor" value="${o.cor}"><span>＋</span></label>
+          </div>
+        </div>
+        <button type="button" class="btn small" id="escEdPadrao">Voltar este dia ao padrão</button>
+      </div>`;
+    box.querySelector('#escEdFechar').addEventListener('click', () => { selecionado = ''; desenha(); });
+    box.querySelector('#escEdPadrao').addEventListener('click', () => { delete draft.dias[selecionado]; salvar(); desenha(); });
+    box.querySelectorAll('.esc-seg [data-tipo]').forEach(b => b.addEventListener('click', () => setDia(selecionado, { t: b.dataset.tipo })));
+    const ini = box.querySelector('#escEdIni');
+    if(ini) ini.addEventListener('change', () => setDia(selecionado, { ini: ini.value }));
+    box.querySelector('#escEdObs').addEventListener('change', (e) => setDia(selecionado, { obs: e.target.value.trim() }));
+    box.querySelectorAll('.esc-chip').forEach(b => b.addEventListener('click', () => setDia(selecionado, { cor: b.dataset.hex })));
+    box.querySelector('#escEdCor').addEventListener('change', (e) => setDia(selecionado, { cor: e.target.value }));
+  }
+  function setDia(iso, patch){
+    const c = escCalc(draft), padrao = c.dias[iso].fixa ? 'folga' : 'trab';
+    const ov = Object.assign({}, draft.dias[iso] || {}, patch);
+    if(ov.t === padrao) delete ov.t;
+    if(patch.t && patch.t !== 'trab') delete ov.ini;          // só dia de trabalho tem horário próprio
+    if(!ov.ini) delete ov.ini;
+    if(!ov.obs) delete ov.obs;
+    if(!escHexOk(ov.cor)) delete ov.cor;
+    if(Object.keys(ov).length) draft.dias[iso] = ov; else delete draft.dias[iso];
+    salvar(); desenha();
+  }
+
+  /* ----- eventos ----- */
+  $('escCal').addEventListener('click', (e) => {
+    const b = e.target.closest('.esc-cell[data-iso]'); if(!b) return;
+    selecionado = selecionado === b.dataset.iso ? '' : b.dataset.iso; desenha();
+    if(selecionado) $('escEditor').scrollIntoView({ block:'nearest', behavior:'smooth' });
   });
-  $('tmvGenerate').addEventListener('click', () => exportTmEventoPDF(draft));
-  renderTmEventoHistory($('tmvHistory'));
+  $('escCores').addEventListener('click', (e) => {
+    const b = e.target.closest('.esc-chip[data-hex]'); if(!b) return;
+    draft.cores[b.dataset.tipo] = b.dataset.hex; salvar(); desenhaCores(); desenha();
+  });
+  $('escCores').addEventListener('change', (e) => {
+    const i = e.target.closest('input[type=color]'); if(!i) return;
+    draft.cores[i.dataset.tipo] = i.value; salvar(); desenhaCores(); desenha();
+  });
+  $('escUnidade').addEventListener('change', (e) => { draft.unidade = e.target.value; salvar(); renderMain(); });
+  $('escEndereco').addEventListener('change', (e) => { state.unitInfo[draft.unidade] = state.unitInfo[draft.unidade] || {}; state.unitInfo[draft.unidade].address = e.target.value.trim(); salvar(); });
+  $('escTelefone').addEventListener('change', (e) => { state.unitInfo[draft.unidade] = state.unitInfo[draft.unidade] || {}; state.unitInfo[draft.unidade].phone = e.target.value.trim(); salvar(); });
+  [['escFunc','funcionaria'],['escCargo','cargo'],['escGestora','gestora'],['escEmitido','emitidoPor'],['escObs','observacoes']]
+    .forEach(([id, key]) => $(id).addEventListener('change', (e) => { draft[key] = e.target.value; salvar(); }));
+  $('escMeta').addEventListener('change', (e) => { draft.metaManual = e.target.value.trim(); salvar(); desenha(); });
+  const trocaMes = () => { draft.mes = `${$('escAno').value}-${escPad($('escMes').value)}`; selecionado = ''; salvar(); desenha(); };
+  $('escMes').addEventListener('change', trocaMes); $('escAno').addEventListener('change', trocaMes);
+  const trocaFolga = (qual) => (e) => {
+    const outra = qual === 'folgaA' ? 'folgaB' : 'folgaA';
+    if(Number(e.target.value) === Number(draft[outra])){ toast('As duas folgas fixas precisam ser em dias diferentes', true); e.target.value = draft[qual]; return; }
+    draft[qual] = Number(e.target.value); salvar(); desenha();
+  };
+  $('escFolgaA').addEventListener('change', trocaFolga('folgaA')); $('escFolgaB').addEventListener('change', trocaFolga('folgaB'));
+  [['escEntrada','entrada'],['escHorasDia','horasDia'],['escAlmocoIni','almocoIni']].forEach(([id, key]) => $(id).addEventListener('change', (e) => {
+    if(escMin(e.target.value) == null){ e.target.value = draft[key]; return; }
+    if(key === 'horasDia' && !escMin(e.target.value)){ e.target.value = draft[key]; toast('Informe as horas por dia (ex.: 08:24)', true); return; }
+    draft[key] = e.target.value; salvar(); desenha();
+  }));
+  $('escAlmocoMin').addEventListener('change', (e) => { const v = Math.max(0, Math.min(180, parseInt(e.target.value, 10) || 0)); e.target.value = v; draft.almocoMin = v; salvar(); desenha(); });
+  $('escReset').addEventListener('click', async () => {
+    if(!Object.keys(draft.dias).length){ toast('Os dias já estão no padrão'); return; }
+    const ok = await customConfirm('Voltar todos os dias ao padrão (trabalho nos dias úteis e folga nos dias de folga fixa)? As trocas de dia, horários e cores por dia serão perdidas.', { confirmLabel:'Voltar ao padrão' });
+    if(ok){ draft.dias = {}; selecionado = ''; salvar(); desenha(); }
+  });
+  $('escClear').addEventListener('click', async () => {
+    const ok = await customConfirm('Limpar todos os campos do formulário? O histórico já emitido não será afetado.', { confirmLabel:'Limpar' });
+    if(ok){ state.reportDrafts.escala = freshEscalaDraft({ unidade: draft.unidade, gestora: draft.gestora, funcionaria: draft.funcionaria, cargo: draft.cargo, entrada: draft.entrada, horasDia: draft.horasDia, almocoIni: draft.almocoIni, almocoMin: draft.almocoMin, folgaA: draft.folgaA, folgaB: draft.folgaB, cores: draft.cores, emitidoPor: draft.emitidoPor }); salvar(); renderMain(); }
+  });
+  $('escGenerate').addEventListener('click', () => exportEscalaPDF(draft));
+  desenhaCores(); desenha();
+  renderEscalaHistory($('escHistory'));
 }
-function renderTmEventoHistory(host){
-  const list = (state.reports.tmevento || []).slice().sort((a, b) => b.createdAt - a.createdAt);
-  if(!list.length){ host.innerHTML = `<div class="empty-mini">Nenhum informativo emitido ainda. Preencha o formulário acima e clique em "Gerar PDF".</div>`; return; }
-  host.innerHTML = list.map(r => `
+function renderEscalaHistory(host){
+  const list = (state.reports.escala || []).slice().sort((a, b) => b.createdAt - a.createdAt);
+  if(!list.length){ host.innerHTML = `<div class="empty-mini">Nenhuma escala emitida ainda. Preencha o formulário acima e clique em "Gerar PDF da escala".</div>`; return; }
+  host.innerHTML = list.map(r => {
+    const ym = escMesOk(r.mes) ? r.mes : escMesPadrao();
+    return `
     <div class="rel-history-item" data-id="${r.id}">
       <div class="rel-history-main">
-        <strong>${escapeHtml(r.evento || 'Sem nome')} · ${escapeHtml(r.empresa || 'sem empresa')}</strong>
-        <div>ITC ${escapeHtml(UNIT_REPORT_LABELS[r.unidade]||'')} · ${escapeHtml(fmtDate(r.dataIni) || 'sem data')}</div>
+        <strong>${escapeHtml(ESC_MESES[+ym.slice(5,7)-1])} de ${ym.slice(0,4)} · ${escapeHtml(r.funcionaria || 'sem nome')}</strong>
+        <div>ITC ${escapeHtml(UNIT_REPORT_LABELS[r.unidade]||'')}${r.gestora ? ' · para ' + escapeHtml(r.gestora) : ''}</div>
       </div>
       <div class="rel-history-actions">
-        <button class="btn small ghost" data-tmload="${r.id}">↺ Carregar</button>
-        <button class="btn small" data-tmdl="${r.id}">⭳ Baixar de novo</button>
-        <button class="btn small danger" data-tmrm="${r.id}">Excluir</button>
+        <button class="btn small ghost" data-escload="${r.id}">↺ Carregar</button>
+        <button class="btn small" data-escdl="${r.id}">⭳ Baixar de novo</button>
+        <button class="btn small danger" data-escrm="${r.id}">Excluir</button>
       </div>
-    </div>`).join('');
-  host.querySelectorAll('[data-tmload]').forEach(btn => btn.addEventListener('click', async (e) => {
-    const rec = list.find(r => r.id === e.target.dataset.tmload); if(!rec) return;
-    const ok = await customConfirm('Carregar este informativo no formulário? Os dados atuais do formulário serão substituídos.', { confirmLabel:'Carregar' });
-    if(ok){ const copy = JSON.parse(JSON.stringify(rec)); delete copy.id; delete copy.createdAt; state.reportDrafts.tmevento = copy; saveData(true); renderMain(); }
+    </div>`; }).join('');
+  host.querySelectorAll('[data-escload]').forEach(btn => btn.addEventListener('click', async (e) => {
+    const rec = list.find(r => r.id === e.target.dataset.escload); if(!rec) return;
+    const ok = await customConfirm('Carregar esta escala no formulário? Os dados atuais do formulário serão substituídos.', { confirmLabel:'Carregar' });
+    if(ok){ const copy = JSON.parse(JSON.stringify(rec)); delete copy.id; delete copy.createdAt; state.reportDrafts.escala = copy; saveData(true); renderMain(); }
   }));
-  host.querySelectorAll('[data-tmdl]').forEach(btn => btn.addEventListener('click', (e) => { const rec = list.find(r => r.id === e.target.dataset.tmdl); if(rec) exportTmEventoPDF(rec, { archive:false }); }));
-  host.querySelectorAll('[data-tmrm]').forEach(btn => btn.addEventListener('click', async (e) => {
-    const id = e.target.dataset.tmrm;
-    const ok = await customConfirm('Excluir este informativo do histórico? O PDF já baixado não será afetado.', { confirmLabel:'Excluir' });
-    if(ok){ state.reports.tmevento = state.reports.tmevento.filter(r => r.id !== id); saveData(true); renderTabs(); renderMain(); }
+  host.querySelectorAll('[data-escdl]').forEach(btn => btn.addEventListener('click', (e) => { const rec = list.find(r => r.id === e.target.dataset.escdl); if(rec) exportEscalaPDF(rec, { archive:false }); }));
+  host.querySelectorAll('[data-escrm]').forEach(btn => btn.addEventListener('click', async (e) => {
+    const id = e.target.dataset.escrm;
+    const ok = await customConfirm('Excluir esta escala do histórico? O PDF já baixado não será afetado.', { confirmLabel:'Excluir' });
+    if(ok){ state.reports.escala = state.reports.escala.filter(r => r.id !== id); saveData(true); renderTabs(); renderMain(); }
   }));
 }
 
@@ -8450,160 +8687,154 @@ async function exportTermoPDF(report, opts){
   }
 }
 
-/* ---------- Tempos e Movimentos do Evento — PDF (1 página; reduz a letra se houver muitas linhas) ---------- */
-function buildTmEventoPages(report, k){
-  const pageW = 595.28, pageH = 841.89, marginX = 36;
-  const contentW = pageW - marginX*2;
-  const RUST=[168,118,62], TEAL=[20,48,45], TINT=[245,247,246], BORDER=[223,230,226],
-        INK=[22,33,28], INKSOFT=[84,101,93], FAINT=[140,150,145], WHITE=[255,255,255], AMBER=[253,243,224], DAYBAND=[56,92,86];
+/* ---------- Escala Mensal (CLT 5×2) — PDF (A4 paisagem, 1 página) ---------- */
+function buildEscalaPages(report){
+  const pageW = 841.89, pageH = 595.28, mx = 28, contentW = pageW - mx * 2;
+  const RUST=[168,118,62], TEAL=[20,48,45], TINT=[245,247,246], BORDER=[205,214,209],
+        INK=[22,33,28], INKSOFT=[84,101,93], FAINT=[140,150,145], WHITE=[255,255,255], RED=[190,40,40], GREEN=[30,120,70], AMBER=[253,243,224];
+  const c = escCalc(report);
   const unitLabel = UNIT_REPORT_LABELS[report.unidade] || 'GRUPO KEFRAYA';
   const unitInfo = (state.unitInfo && state.unitInfo[report.unidade]) || {};
-  const bottomLimit = pageH - 52;
-  const fs = 8.4 * k, lh = 10.4 * k, pad = 6 * k;
-  const cron0 = (report.cronograma || []).filter(r => !tmVazia(r, ['ini','fim','atividade','local','resp']));
-  const apoio0 = (report.apoio || []).filter(r => !tmVazia(r, ['ini','fim','apoio','local','obs']));
-  const diasEv = [...cron0, ...apoio0].map(r => r.dia).filter(Boolean);
-  const cron = tmPreparar(cron0, report.dataIni, diasEv).map(x => ({ ...x.r, _dia: x.dia }));
-  const apoio = tmPreparar(apoio0, report.dataIni, diasEv).map(x => ({ ...x.r, _dia: x.dia }));
-  
-  const pages = [];
-  let ctx = makePdfCtx(pageW, pageH); pages.push(ctx);
-  let y = 34;
-  const newPage = () => { ctx = makePdfCtx(pageW, pageH); pages.push(ctx); y = 36; ctx.text(marginX, y, `TEMPOS E MOVIMENTOS  |  ITC ${unitLabel}  (continuação)`, {bold:true, size:8.5, color:RUST}); y += 20; };
-  const ensure = (h) => { if(y + h > bottomLimit) newPage(); };
+  const ctx = makePdfCtx(pageW, pageH); const pages = [ctx];
+  const centro = (x, w, y, str, o) => ctx.text(x + (w - pdfTextWidth(str, (o && o.size) || 9, { bold: !!(o && o.bold) })) / 2, y, str, o);
+  const corta = (str, w, size, bold) => { const l = pdfWrapText(String(str || ''), w, size, bold ? { bold:true } : undefined); return l.length ? (l.length > 1 ? l[0].replace(/\s*\S*$/, '').trimEnd() + '…' : l[0]) : ''; };
+  const mesNome = ESC_MESES[c.mm - 1];
 
   // cabeçalho
-  ctx.text(marginX, y, `TEMPOS E MOVIMENTOS  |  ITC ${unitLabel}`, {bold:true, size:8.8, color:RUST}); y += 22 * Math.max(k, .8);
-  ctx.text(marginX, y, 'Informativo Operacional do Evento', {size:19 * Math.max(k, .85), color:INK}); y += 15;
-  const sub = report.gestora && report.gestora.trim() ? `Para: ${report.gestora.trim()} — gestão geral do prédio` : 'Para a gestão geral do prédio — planejamento de acesso, montagem, apoio e limpeza';
-  ctx.text(marginX, y, sub, {size:9.2, color:INKSOFT}); y += 8;
-  ctx.setStroke(...TEAL); ctx.setLineWidth(1.2); ctx.line(marginX, y, pageW-marginX, y); y += 14 * k;
-
-  // caixa de identificação
-  const janela = tmJanela(report);
-  const quemEmp = [report.empresaResp, report.empresaFone].map(x => (x||'').trim()).filter(Boolean).join('\n');
-  const quemItc = [report.itcResp, report.itcFone].map(x => (x||'').trim()).filter(Boolean).join('\n');
-  const rows = [
-    [['EVENTO / CURSO', report.evento], ['EMPRESA / CLIENTE', report.empresa]],
-    [['DATA', tmFraseData(report.dataIni, report.dataFim)], ['LOCAL / SALA(S)', report.local]],
-    [['RESPONSÁVEL DA EMPRESA', quemEmp], ['RESPONSÁVEL ITC NO DIA', quemItc]],
-    [['PARTICIPANTES (APROX.)', report.participantes], ['JANELA DE USO DO PRÉDIO (INCLUI MONTAGEM / LIMPEZA)', janela]],
-  ];
-  const halfW = contentW / 2;
-  const lay = rows.map(row => { const w = row.map(c => String(c[1] || '—').split('\n').flatMap(part => pdfWrapText(part, halfW - 18, 9.6 * k, { bold:true })).slice(0, 3)); return { w, h: (15 + Math.max(...w.map(a => a.length)) * 11.4 + 5) * Math.max(k, .85) }; });
-  const boxH = lay.reduce((a, r) => a + r.h, 0), boxTop = y;
-  ctx.setFill(...TINT); ctx.fillRect(marginX, boxTop, contentW, boxH);
-  ctx.setStroke(...BORDER); ctx.setLineWidth(.7); ctx.strokeRect(marginX, boxTop, contentW, boxH); ctx.line(marginX + halfW, boxTop, marginX + halfW, boxTop + boxH);
-  let ry = boxTop;
-  lay.forEach((rl, ri) => {
-    if(ri > 0) ctx.line(marginX, ry, marginX + contentW, ry);
-    rows[ri].forEach((cell, ci) => {
-      const cx = marginX + ci * halfW;
-      ctx.text(cx + 9, ry + 11, cell[0], {bold:true, size:6.6, color:INKSOFT});
-      rl.w[ci].forEach((line, li) => ctx.text(cx + 9, ry + 11 + 11.4 * (li + 1) * Math.max(k, .85), line, {bold:true, size:9.6 * k, color: (ri === 3 && ci === 1) ? RUST : INK}));
-    });
-    ry += rl.h;
+  let y = 28;
+  ctx.text(mx, y, `ESCALA DE TRABALHO  |  ITC ${unitLabel}`, {bold:true, size:8.6, color:RUST}); y += 23;
+  ctx.text(mx, y, `Escala mensal — ${mesNome} de ${c.ano}`, {size:20, color:INK}); y += 15;
+  const quem = [report.funcionaria && report.funcionaria.trim(), report.cargo && report.cargo.trim()].filter(Boolean).join(' — ');
+  ctx.text(mx, y, `Colaboradora: ${quem || '—'}   ·   Regime CLT, escala 5×2`, {bold:true, size:9.4, color:INK}); y += 12.5;
+  const sub2 = [report.gestora && report.gestora.trim() ? `Para: ${report.gestora.trim()}` : '', `Jornada: ${escHM(c.horasDia)} por dia + ${c.almocoMin >= 60 && c.almocoMin % 60 === 0 ? (c.almocoMin / 60) + 'h' : c.almocoMin + ' min'} de almoço (${escHM(c.metaSemanal)} por semana)`, `Folgas fixas: ${ESC_DOW[Number(report.folgaA)] ? ESC_DOW[Number(report.folgaA)] : ''} e ${ESC_DOW[Number(report.folgaB)] || ''}`].filter(Boolean).join('   ·   ');
+  ctx.text(mx, y, sub2, {size:8.6, color:INKSOFT});
+  // legenda (canto direito)
+  const cores = Object.assign({}, ESC_CORES_PADRAO, report.cores || {});
+  const usados = ESC_TIPOS.filter(t => Object.values(c.dias).some(d => d.t === t.key));
+  let lx = pageW - mx;
+  usados.slice().reverse().forEach(t => {
+    const w = pdfTextWidth(t.label, 7.6, {}) + 17;
+    lx -= w; ctx.setFill(...escHexRgb(cores[t.key])); ctx.fillRect(lx, 40, 11, 11); ctx.setStroke(...escForte(cores[t.key])); ctx.setLineWidth(.6); ctx.strokeRect(lx, 40, 11, 11);
+    ctx.text(lx + 15, 49, t.label, {size:7.6, color:INKSOFT}); lx -= 8;
   });
-  y = boxTop + boxH + 16 * k;
+  y += 7;
+  ctx.setStroke(...TEAL); ctx.setLineWidth(1.2); ctx.line(mx, y, pageW - mx, y); y += 9;
 
-  // tabelas
-  // dias distintos → com 2 ou mais, cada mudança de dia ganha uma faixa de separação
-  const porDia = new Set([...cron, ...apoio].map(r => r._dia).filter(Boolean)).size >= 2;
-  const hh2 = (t) => { const m = tmMin(t); return m == null ? String(t || '') : String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); };
-  const horaTxt = (r) => r.ini ? (r.fim ? `${hh2(r.ini)} – ${hh2(r.fim)}` : hh2(r.ini)) : (r.fim ? `até ${hh2(r.fim)}` : '—');
-  const hW = 80;
-  function tabela(titulo, cols, linhas, mapa){
-    const todas = [{ key:'_h', label:'HORÁRIO', w:hW }, ...cols];
-    todas[1] = { ...todas[1], w: contentW - hW - cols.slice(1).reduce((a, c) => a + c.w, 0) };
-    const hh = 8.5 * k + 9, bandH = 15 * k + 6, minRow = 15 * k + 4;
-    y += 8; ensure(30 + hh + minRow);
-    ctx.text(marginX, y, titulo, {bold:true, size:9.2, color:INK}); y += 8;
-    const cabec = () => {
-      ctx.setFill(...TEAL); ctx.fillRect(marginX, y, contentW, hh);
-      let x = marginX; todas.forEach(c => { ctx.text(x + 5, y + hh / 2 + 2.6, c.label, {bold:true, size:6.9 * k + .3, color:WHITE}); x += c.w; }); y += hh;
-    };
-    cabec();
-    let diaAtual = null, n = 0;
-    const faixa = (dia, cont) => {
-      ctx.setFill(...DAYBAND); ctx.fillRect(marginX, y, contentW, bandH);
-      ctx.setFill(...RUST); ctx.fillRect(marginX, y, 4, bandH);
-      const rot = (dia ? `${semanalWeekday(dia).toUpperCase()}  ·  ${fmtDate(dia)}` : 'DIA NÃO INFORMADO') + (cont ? '  (continuação)' : '');
-      ctx.text(marginX + 11, y + bandH / 2 + 3, rot, {bold:true, size:8.2 * k + .4, color:WHITE});
-      y += bandH;
-    };
-    linhas.forEach((r) => {
-      if(porDia && r._dia !== diaAtual){
-        diaAtual = r._dia; n = 0;
-        if(y + bandH + minRow > bottomLimit){ newPage(); cabec(); }
-        faixa(diaAtual, false);
+  // reserva embaixo: resumo + observações + assinaturas + rodapé
+  const obsLines = (report.observacoes || '').trim() ? pdfWrapText(report.observacoes.trim(), contentW - 22, 8.2).slice(0, 2) : [];
+  const obsH = obsLines.length ? obsLines.length * 10.5 + 8 + 6 : 0;
+  const tilesH = 40, sigH = 34, footH = 34;
+  const headH = 15;
+  const semanas = c.semanas.length;
+  const avail = pageH - y - headH - (8 + tilesH + 8 + obsH + sigH + footH);
+  const rowH = Math.max(52, Math.min(68, avail / semanas));
+  const wkW = 94, cw = (contentW - wkW) / 7;
+
+  // cabeçalho dos dias
+  ctx.setFill(...TEAL); ctx.fillRect(mx, y, contentW, headH);
+  ESC_DOW.forEach((n, i) => centro(mx + i * cw, cw, y + 10.4, n.toUpperCase(), {bold:true, size:7, color:WHITE}));
+  centro(mx + 7 * cw, wkW, y + 10.4, 'SEMANA', {bold:true, size:7, color:WHITE});
+  y += headH;
+
+  c.semanas.forEach(w => {
+    for(let i = 0; i < 7; i++){
+      const o = w.cel[i], x = mx + i * cw;
+      if(!o){ ctx.setFill(...TINT); ctx.fillRect(x, y, cw, rowH); ctx.setStroke(...BORDER); ctx.setLineWidth(.5); ctx.strokeRect(x, y, cw, rowH); continue; }
+      const bg = escHexRgb(o.cor), forte = escForte(o.cor);
+      ctx.setFill(...bg); ctx.fillRect(x, y, cw, rowH);
+      ctx.setStroke(...BORDER); ctx.setLineWidth(.5); ctx.strokeRect(x, y, cw, rowH);
+      ctx.setFill(...forte); ctx.fillRect(x, y, 3, rowH);
+      ctx.text(x + 8, y + 14, String(o.dia), {bold:true, size:12, color:INK});
+      const tag = ESC_TIPOS.find(t => t.key === o.t).tag;
+      ctx.textRight(x + cw - 5, y + 10, tag, {bold:true, size:5.8, color:forte});
+      if(o.t === 'trab'){
+        centro(x, cw, y + 29, `${o.ini} – ${o.fim}`, {bold:true, size:9.2, color:INK});
+        centro(x, cw, y + 40, `Almoço ${o.almIni} – ${o.almFim}`, {size:6.9, color:INKSOFT});
+        centro(x, cw, y + 50, `${escHM(o.min)} de trabalho`, {size:6.9, color:INKSOFT});
+        if(o.obs && rowH >= 60) centro(x, cw, y + 60, corta(o.obs, cw - 10, 6.4), {size:6.4, color:INKSOFT});
+      } else {
+        const rot = ESC_TIPOS.find(t => t.key === o.t).tag;
+        centro(x, cw, y + rowH / 2 + 5, rot, {bold:true, size:11, color:forte});
+        if(o.obs) centro(x, cw, y + rowH / 2 + 17, corta(o.obs, cw - 10, 6.6), {size:6.6, color:INKSOFT});
       }
-      const vals = mapa(r);
-      const wr = todas.map((c, ci) => String(vals[ci] == null ? '' : vals[ci]).split('\n').flatMap(part => pdfWrapText(part, c.w - 10, fs, ci === 0 ? { bold:true } : undefined)));
-      const rh = Math.max(minRow, Math.max(...wr.map(a => a.length)) * lh + pad);
-      if(y + rh > bottomLimit){ newPage(); cabec(); if(porDia) faixa(diaAtual, true); }
-      const cc = tmCor(r.cor);
-      if(cc){ ctx.setFill(...hexRgbTm(cc.hex)); ctx.fillRect(marginX, y, contentW, rh); }
-      else if(n % 2) { ctx.setFill(...TINT); ctx.fillRect(marginX, y, contentW, rh); }
-      ctx.setStroke(...BORDER); ctx.setLineWidth(.5); ctx.strokeRect(marginX, y, contentW, rh);
-      let x = marginX;
-      todas.forEach((c, ci) => { if(ci > 0) ctx.line(x, y, x, y + rh); x += c.w; });
-      if(cc){ ctx.setFill(...hexRgbTm(cc.forte)); ctx.fillRect(marginX, y, 4, rh); }
-      x = marginX;
-      wr.forEach((lines, ci) => { lines.forEach((ln, li) => ctx.text(x + (ci === 0 ? 9 : 6), y + 3 + lh * (li + 1) - 2.5, ln, {size:fs, bold: ci === 0, color: ci === 0 ? TEAL : INK})); x += todas[ci].w; });
-      y += rh; n++;
-    });
-  }
-  if(cron.length) tabela('CRONOGRAMA DO EVENTO', [{ key:'a', label:'ATIVIDADE / MOVIMENTAÇÃO', w:0 }, { key:'l', label:'LOCAL', w:100 }, { key:'r', label:'RESPONSÁVEL', w:96 }], cron, r => [horaTxt(r), r.atividade || '', r.local || '', r.resp || '']);
-  else { ensure(30); ctx.text(marginX, y, 'CRONOGRAMA DO EVENTO', {bold:true, size:9.2, color:INK}); y += 14; ctx.text(marginX, y, 'Nenhuma etapa informada.', {size:8.5, color:INKSOFT}); y += 14; }
-  y += 12 * k;
-  if(apoio.length){
-    tabela('APOIO NECESSÁRIO DO PRÉDIO / EQUIPE', [{ key:'a', label:'APOIO NECESSÁRIO', w:0 }, { key:'l', label:'LOCAL', w:100 }, { key:'o', label:'OBSERVAÇÃO', w:96 }], apoio, r => [horaTxt(r), r.apoio || '', r.local || '', r.obs || '']);
-    y += 12 * k;
-  }
-  // observações
-  const obsLines = (report.observacoes || '').trim() ? pdfWrapText(report.observacoes.trim(), contentW - 26, 9 * k + .3) : [];
-  if(obsLines.length){
-    const oh = obsLines.length * 12 * k + 14;
-    y += 8; ensure(oh + 24);
-    ctx.text(marginX, y, 'OBSERVAÇÕES IMPORTANTES', {bold:true, size:9.2, color:INK}); y += 8;
-    ctx.setFill(...AMBER); ctx.fillRect(marginX, y, contentW, oh); ctx.setFill(...RUST); ctx.fillRect(marginX, y, 4, oh);
-    obsLines.forEach((ln, li) => ctx.text(marginX + 13, y + 13 + li * 12 * k, ln, {size:9 * k + .3, color:INK}));
-    y += oh + 10;
-  }
-  // emitido por
-  if((report.emitidoPor || '').trim()){ ensure(18); ctx.text(marginX, y + 6, `Emitido por: ${report.emitidoPor.trim()}${report.dataIni ? '' : ''}`, {size:8.5, color:INKSOFT}); }
-
-  const footer = [`ITC ${unitLabel}`, unitInfo.address, unitInfo.phone].filter(Boolean).join('  ·  ');
-  pages.forEach((p, idx) => {
-    p.setStroke(...BORDER); p.setLineWidth(.7); p.line(marginX, pageH-36, pageW-marginX, pageH-36);
-    p.text(marginX, pageH-23, footer, {bold:true, size:7.4, color:FAINT});
-    if(pages.length > 1) p.textRight(pageW-marginX, pageH-23, `Página ${idx+1} de ${pages.length}`, {size:7.4, color:FAINT});
+    }
+    // coluna da semana
+    const wx = mx + 7 * cw, falta = Math.max(0, w.meta - w.min), sobra = Math.max(0, w.min - w.meta);
+    ctx.setFill(...TINT); ctx.fillRect(wx, y, wkW, rowH); ctx.setStroke(...BORDER); ctx.setLineWidth(.5); ctx.strokeRect(wx, y, wkW, rowH);
+    const linhas = [['Trabalhadas', escHM(w.min), INK], ['Meta', escHM(w.meta), INKSOFT], [sobra && !falta ? 'A mais' : 'Faltam', escHM(sobra && !falta ? sobra : falta), falta ? RED : (sobra ? GREEN : INKSOFT)]];
+    const gap = Math.min(15, (rowH - 14) / 3);
+    linhas.forEach((l, i) => { const ly = y + 14 + i * gap + (rowH - 14 - gap * 3) / 2 + 3; ctx.text(wx + 7, ly, l[0], {size:6.8, color:FAINT}); ctx.textRight(wx + wkW - 7, ly, l[1], {bold:true, size:8.6, color:l[2]}); });
+    y += rowH;
   });
+  y += 8;
+
+  // resumo do mês
+  const t = c.tot, tiles = [
+    ['DIAS DE TRABALHO', String(t.diasTrab), `${escHM(c.horasDia)} + almoço por dia`, INK],
+    ['FOLGAS', String(t.folgas), (t.feriados || t.ausencias) ? `+ ${t.feriados} feriado(s) · ${t.ausencias} ausência(s)` : '2 por semana (5×2)', INK],
+    ['HORAS TRABALHADAS', escHM(t.minTrab), 'programadas na escala', INK],
+    ['META DO MÊS', escHM(t.minMeta), t.metaManual ? 'definida manualmente' : `${escHM(c.metaSemanal)} por semana completa`, INK],
+    [t.sobra && !t.falta ? 'HORAS A MAIS' : 'HORAS FALTANTES', escHM(t.sobra && !t.falta ? t.sobra : t.falta), t.falta ? 'para atingir a meta do mês' : (t.sobra ? 'acima da meta do mês' : 'meta do mês atingida'), t.falta ? RED : (t.sobra ? [150,100,20] : GREEN)],
+    ['JORNADA DIÁRIA', `${escClock(c.entradaMin)} – ${c.saidaPadrao}`, `almoço ${report.almocoIni} – ${escClock((escMin(report.almocoIni) || 720) + c.almocoMin)}`, INK],
+  ];
+  const tg = 7, tw = (contentW - tg * 5) / 6;
+  tiles.forEach((tl, i) => {
+    const x = mx + i * (tw + tg);
+    ctx.setFill(...(i === 4 ? (t.falta ? [253,236,234] : t.sobra ? AMBER : [232,246,238]) : TINT)); ctx.fillRect(x, y, tw, tilesH);
+    ctx.setStroke(...BORDER); ctx.setLineWidth(.6); ctx.strokeRect(x, y, tw, tilesH);
+    ctx.text(x + 8, y + 11, tl[0], {bold:true, size:6.2, color:FAINT});
+    ctx.text(x + 8, y + 27, tl[1], {bold:true, size:i === 5 ? 12 : 15, color:tl[3]});
+    ctx.text(x + 8, y + 36, tl[2], {size:6.2, color:INKSOFT});
+  });
+  y += tilesH + 8;
+
+  if(obsLines.length){
+    const oh = obsLines.length * 10.5 + 8;
+    ctx.setFill(...AMBER); ctx.fillRect(mx, y, contentW, oh); ctx.setFill(...RUST); ctx.fillRect(mx, y, 3, oh);
+    obsLines.forEach((ln, i) => ctx.text(mx + 10, y + 10.5 + i * 10.5, ln, {size:8.2, color:INK}));
+    y += oh + 6;
+  }
+  // assinaturas
+  const sy = pageH - footH - 10, sw = 230;
+  ctx.setStroke(...INKSOFT); ctx.setLineWidth(.6);
+  ctx.line(mx + 20, sy, mx + 20 + sw, sy); ctx.line(pageW - mx - 20 - sw, sy, pageW - mx - 20, sy);
+  centro(mx + 20, sw, sy + 9.5, (report.funcionaria || '').trim() ? `Colaboradora — ${report.funcionaria.trim()}` : 'Colaboradora', {size:7.6, color:INKSOFT});
+  centro(pageW - mx - 20 - sw, sw, sy + 9.5, (report.gestora || '').trim() ? `Gestora (ciente) — ${report.gestora.trim()}` : 'Gestora (ciente)', {size:7.6, color:INKSOFT});
+
+  // rodapé
+  const footer = [`ITC ${unitLabel}`, unitInfo.address, unitInfo.phone].filter(Boolean).join('  ·  ');
+  ctx.setStroke(...BORDER); ctx.setLineWidth(.7); ctx.line(mx, pageH - 28, pageW - mx, pageH - 28);
+  ctx.text(mx, pageH - 16, footer, {bold:true, size:7.2, color:FAINT});
+  if((report.emitidoPor || '').trim()) ctx.textRight(pageW - mx, pageH - 16, `Emitido por: ${report.emitidoPor.trim()}`, {size:7.2, color:FAINT});
   return { pages, pageW, pageH };
 }
-function generateTmEventoPdfBlob(report){
-  let res = null;
-  for(const k of [1, .93, .87, .82]){ res = buildTmEventoPages(report, k); if(res.pages.length === 1) break; }
-  if(res.pages.length > 1) res = buildTmEventoPages(report, .95);   // muito conteúdo: segue em mais páginas, com letra legível e cabeçalho repetido
+function generateEscalaPdfBlob(report){
+  const res = buildEscalaPages(report);
   const pdfString = assemblePdf(res.pages.map(p => p.ops), res.pageW, res.pageH, res.pages.map(p => Array.from(p.usedImages)));
   return pdfStringToBlob(pdfString);
 }
-async function exportTmEventoPDF(report, opts){
+async function exportEscalaPDF(report, opts){
   opts = opts || {};
   const archive = opts.archive !== false;
-  const btn = document.getElementById('tmvGenerate');
+  const calc = escCalc(report);
+  if(calc.violacoes.length){
+    toast('Corrija as semanas sem as 2 folgas obrigatórias antes de gerar o PDF', true);
+    const al = document.querySelector('.esc-alert'); if(al) al.scrollIntoView({ block:'center', behavior:'smooth' });
+    return;
+  }
+  const btn = document.getElementById('escGenerate');
   if(btn){ btn.disabled = true; btn.textContent = 'Gerando PDF…'; }
   try{
-    const blob = generateTmEventoPdfBlob(report);
-    const namePart = (report.evento || report.empresa || 'evento').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'');
-    const filename = `tempos-movimentos-${report.dataIni || camHoje()}-${namePart || 'evento'}.pdf`;
+    const blob = generateEscalaPdfBlob(report);
+    const namePart = (report.funcionaria || 'colaboradora').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'');
+    const filename = `escala-${calc.mes}-${namePart || 'colaboradora'}.pdf`;
     let handled = false;
     try{
       if(window.claude && typeof window.claude.use === 'function'){
         const downloads = await window.claude.use('downloads');
         if(downloads){ await downloads.save({ filename, data: blob }); handled = true; }
       }
-    }catch(e){ if(e && e.code === 'declined'){ handled = true; } else console.warn('downloads capability failed for tmevento pdf', e); }
+    }catch(e){ if(e && e.code === 'declined'){ handled = true; } else console.warn('downloads capability failed for escala pdf', e); }
     if(!handled){
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a'); a.href = url; a.download = filename;
@@ -8612,15 +8843,14 @@ async function exportTmEventoPDF(report, opts){
     toast('PDF exportado');
     if(archive){
       const record = JSON.parse(JSON.stringify(report)); record.id = uid(); record.createdAt = Date.now();
-      state.reports.tmevento.push(record);
-      state.reportDrafts.tmevento = freshTmEventoDraft({ unidade: report.unidade, gestora: report.gestora, itcResp: report.itcResp, itcFone: report.itcFone, emitidoPor: report.emitidoPor });
+      state.reports.escala.push(record);
       saveData(true); renderTabs(); renderMain();
     }
   }catch(err){
-    console.warn('Falha ao gerar PDF de tempos e movimentos', err);
+    console.warn('Falha ao gerar PDF da escala', err);
     toast('Não foi possível gerar o PDF — tente novamente', true);
   }finally{
-    if(btn){ btn.disabled = false; btn.textContent = '⭳ Gerar PDF (1 página)'; }
+    if(btn){ btn.disabled = false; btn.textContent = '⭳ Gerar PDF da escala'; }
   }
 }
 
@@ -9769,7 +9999,7 @@ async function init(){
     const ok = await customConfirm('Apagar TODOS os dados salvos neste navegador (e na nuvem)? Essa ação não pode ser desfeita. As abas do menu são mantidas — só os cartões são apagados.', { confirmLabel:'Apagar tudo' });
     if(ok){
       const keepSections = (state && Array.isArray(state.sectionsConfig) && state.sectionsConfig.length) ? state.sectionsConfig : cloneDefaultSections();
-      state = { sectionsConfig: keepSections, sections: Object.fromEntries(keepSections.map(s => [s.id, Object.fromEntries(s.columns.map(c => [c.id, []]))])), meta:{}, retiradas:[], projetos:[], unitInfo:{}, reportSigner:{name:'',role:''}, reports:{utilizacao:[],termo:[],transporte:[],semanal:[],conferencia:[],tmevento:[]}, reportDrafts:{utilizacao:null,termo:null,transporte:null,semanal:null,conferencia:null,tmevento:null}, reportUiType:'utilizacao', transporteCounter:0, camaras:{lista:[],leituras:[],notas:{}}, agenda: agNovoDado(), capacitacao: cpNovoDado(), tabOrder:(state && state.tabOrder) || [], tabsHidden:(state && state.tabsHidden) || [], settings:(state && state.settings) || {backupScriptUrl:'',backupScriptToken:''} };
+      state = { sectionsConfig: keepSections, sections: Object.fromEntries(keepSections.map(s => [s.id, Object.fromEntries(s.columns.map(c => [c.id, []]))])), meta:{}, retiradas:[], projetos:[], unitInfo:{}, reportSigner:{name:'',role:''}, reports:{utilizacao:[],termo:[],transporte:[],semanal:[],conferencia:[],escala:[]}, reportDrafts:{utilizacao:null,termo:null,transporte:null,semanal:null,conferencia:null,escala:null}, reportUiType:'utilizacao', transporteCounter:0, camaras:{lista:[],leituras:[],notas:{}}, agenda: agNovoDado(), capacitacao: cpNovoDado(), tabOrder:(state && state.tabOrder) || [], tabsHidden:(state && state.tabsHidden) || [], settings:(state && state.settings) || {backupScriptUrl:'',backupScriptToken:''} };
       rebuildSectionsRuntime();
       saveData(true);
       renderTabs(); renderMain();
